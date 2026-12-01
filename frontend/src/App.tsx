@@ -1521,6 +1521,36 @@ export default function App() {
           <PrivacyDashboard />
         )}
       </main>
+
+      <footer className="mt-10 border-t border-slate-200/80 bg-white/80 backdrop-blur-sm">
+        <div className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+          <div className="flex items-center gap-2.5">
+            <img
+              src="/vietscam-logo.png"
+              alt="VIETSCAM-LITE"
+              className="h-6 w-6 rounded-full object-cover ring-1 ring-slate-200"
+            />
+            <span className="font-semibold text-slate-800">VIETSCAM-LITE</span>
+            <span>·</span>
+            <span>{isVi ? 'Sinh viên dự thi: Võ Thiện Nhân & Châu Khả Hân' : 'Team: Vo Thien Nhan & Chau Kha Han'}</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 text-[11px]">
+            <span>
+              {isVi ? 'Hướng dẫn bởi' : 'Advised by'}{' '}
+              <strong className="text-slate-800">Prof. Hung-yi LEE (NTU Speech Lab)</strong>
+            </span>
+            <span>·</span>
+            <a
+              href="https://techday.momo.vn/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-blue-600 hover:underline"
+            >
+              MoMo TechDay
+            </a>
+          </div>
+        </div>
+      </footer>
     </div>
   )
 }

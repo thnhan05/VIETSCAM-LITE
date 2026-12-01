@@ -67,14 +67,13 @@
 }
 
 @layer components {
-  /* uupm.cc Swiss Clean Bento Shell */
+  /* uupm.cc Swiss Clean Modern Bento Shell */
   .app-shell {
-    background:
-      radial-gradient(1200px 420px at 50% -120px, rgba(37, 99, 235, 0.06), transparent 70%),
-      linear-gradient(to right, rgba(15, 23, 42, 0.024) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(15, 23, 42, 0.024) 1px, transparent 1px),
-      #F5F7FA;
-    background-size: 100% 100%, 48px 48px, 48px 48px, 100% 100%;
+    background-color: #F7F9FC;
+    background-image:
+      radial-gradient(1100px 420px at 50% -120px, rgba(37, 99, 235, 0.075), transparent 72%),
+      radial-gradient(rgba(148, 163, 184, 0.24) 1px, transparent 1px);
+    background-size: 100% 100%, 26px 26px;
     position: relative;
     overflow-x: hidden;
     min-height: 100vh;
@@ -91,11 +90,12 @@
   /* Primary Institutional Bento Surface */
   .hero-panel {
     position: relative;
-    background: #FFFFFF;
+    background: linear-gradient(180deg, #FFFFFF 0%, #FCFDFE 100%);
     border: 1px solid #E2E8F0;
     box-shadow:
-      0 1px 2px rgba(15, 23, 42, 0.04),
-      0 12px 32px -12px rgba(15, 23, 42, 0.06);
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      0 1px 3px rgba(15, 23, 42, 0.04),
+      0 18px 42px -18px rgba(15, 23, 42, 0.09);
   }
 
   .glass-card,
@@ -105,29 +105,30 @@
     border-radius: 1.25rem;
     box-shadow:
       0 1px 2px rgba(15, 23, 42, 0.03),
-      0 8px 24px -10px rgba(15, 23, 42, 0.05);
-    transition: border-color 180ms ease, box-shadow 180ms ease;
+      0 10px 28px -14px rgba(15, 23, 42, 0.06);
+    transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
   }
 
   .glass-card:hover {
     border-color: #CBD5E1;
     box-shadow:
       0 2px 4px rgba(15, 23, 42, 0.04),
-      0 14px 28px -10px rgba(15, 23, 42, 0.08);
+      0 16px 32px -14px rgba(15, 23, 42, 0.09);
   }
 
   .metric-tile {
     background: #F8FAFC;
     border: 1px solid #E2E8F0;
     border-radius: 1rem;
-    padding: 0.9rem;
+    padding: 0.95rem;
     transition: all 180ms ease;
   }
 
   .metric-tile:hover {
     border-color: #93C5FD;
     background: #FFFFFF;
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.06);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px -8px rgba(37, 99, 235, 0.14);
   }
 
   .ops-card {

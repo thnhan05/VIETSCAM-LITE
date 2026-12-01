@@ -143,10 +143,10 @@ export default function CallHistory({ entries }: CallHistoryProps) {
         className="w-full flex items-center justify-between px-4 py-4 hover:bg-slate-50 transition-colors sm:px-6 cursor-pointer"
       >
         <div className="flex items-center gap-2.5">
-          <Clock className="w-4 h-4 text-blue-600" />
+          <Clock className="w-4 h-4 text-teal-700" />
           <h3 className="text-sm font-bold text-slate-800">Lịch Sử Cuộc Gọi Gần Đây</h3>
           {entries.length > 0 && (
-            <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold border border-blue-200 tabular-nums">
+            <span className="text-[10px] px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 font-semibold border border-teal-200 tabular-nums">
               {entries.length} cuộc
             </span>
           )}
@@ -252,7 +252,7 @@ export default function CallHistory({ entries }: CallHistoryProps) {
                               <p className="text-[10px] text-slate-500 uppercase tracking-wider font-bold mb-1.5">Đặc Trưng Tâm Lý & Kỹ Thuật Nổi Bật</p>
                               <div className="flex flex-wrap gap-1.5">
                                 {entry.topFeatures.map((feature) => (
-                                  <span key={feature} className="text-[10px] px-2 py-0.5 bg-blue-50 text-blue-700 border border-blue-200 rounded-full font-semibold">
+                                  <span key={feature} className="text-[10px] px-2 py-0.5 bg-teal-50 text-teal-700 border border-teal-200 rounded-full font-semibold">
                                     {localizeFeatureName(feature, true)}
                                   </span>
                                 ))}

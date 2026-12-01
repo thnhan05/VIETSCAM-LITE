@@ -100,7 +100,7 @@ export default function CallScreen({
         <div className="w-[126px]" />
         <div className="flex min-w-[56px] items-center justify-end gap-1.5 text-slate-700">
           <Signal className="h-3 w-3" />
-          <span className="text-[9px] font-mono font-bold text-blue-600">5G</span>
+          <span className="text-[9px] font-mono font-bold text-teal-700">5G</span>
           <Wifi className="h-3.5 w-3.5" />
           <Battery className="h-3.5 w-3.5" />
         </div>
@@ -152,12 +152,12 @@ export default function CallScreen({
                   ? 'ring-4 ring-rose-500 shadow-[0_0_30px_rgba(244,63,94,0.35)] animate-pulse' 
                   : alertLevel === 'high' 
                   ? 'ring-4 ring-amber-500 shadow-[0_0_20px_rgba(245,158,11,0.25)]' 
-                  : 'ring-2 ring-blue-400 shadow-[0_0_20px_rgba(37,99,235,0.2)]'
+                  : 'ring-2 ring-teal-400 shadow-[0_0_20px_rgba(15,118,110,0.2)]'
               }`}>
-                <div className="absolute inset-0 bg-gradient-to-tr from-slate-100 via-blue-50 to-blue-100" />
-                <div className="absolute inset-x-4 bottom-0 h-[40px] rounded-t-[24px] bg-blue-200/50" />
-                <div className="absolute left-1/2 top-[16px] h-[24px] w-[24px] -translate-x-1/2 rounded-full bg-blue-300/60" />
-                <div className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-white/90 px-2 py-0.5 shadow-xs border border-blue-200">
+                <div className="absolute inset-0 bg-gradient-to-tr from-slate-100 via-teal-50 to-teal-100" />
+                <div className="absolute inset-x-4 bottom-0 h-[40px] rounded-t-[24px] bg-teal-200/50" />
+                <div className="absolute left-1/2 top-[16px] h-[24px] w-[24px] -translate-x-1/2 rounded-full bg-teal-300/60" />
+                <div className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-white/90 px-2 py-0.5 shadow-xs border border-teal-200">
                   <span className="text-[10px] font-bold font-mono tracking-widest text-slate-900">{callerInitials || 'VS'}</span>
                 </div>
               </div>
@@ -206,8 +206,8 @@ export default function CallScreen({
             </div>
 
             {(callerName === 'Live Microphone' || callerName === 'Micro Trực Tiếp' || callerName === 'Micro Trên Thiết Bị') && (
-              <div className="mt-2.5 px-3 py-1.5 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center gap-1.5 shadow-xs">
-                <Mic className="w-3.5 h-3.5 text-blue-600 animate-pulse" />
+              <div className="mt-2.5 px-3 py-1.5 rounded-lg bg-teal-50 border border-teal-200 flex items-center justify-center gap-1.5 shadow-xs">
+                <Mic className="w-3.5 h-3.5 text-teal-700 animate-pulse" />
                 <p className="text-[10px] text-slate-900 text-center font-bold tracking-wide">
                   {language === 'vi' ? 'Hãy nói: Micro đang phân tích giọng nói...' : 'Speak now: live mic analysis in progress'}
                 </p>
@@ -217,8 +217,8 @@ export default function CallScreen({
         ) : (
           /* Idle state */
           <div className="text-center space-y-3">
-            <div className="w-18 h-18 rounded-3xl bg-blue-50 border border-blue-200 flex items-center justify-center mx-auto shadow-xs">
-              <Phone className="w-8 h-8 text-blue-600" />
+            <div className="w-18 h-18 rounded-3xl bg-teal-50 border border-teal-200 flex items-center justify-center mx-auto shadow-xs">
+              <Phone className="w-8 h-8 text-teal-700" />
             </div>
             <div>
               <h2 className="text-sm font-bold text-slate-800">
@@ -241,7 +241,7 @@ export default function CallScreen({
               onClick={() => setIsMuted(!isMuted)}
               aria-label={language === 'vi' ? (isMuted ? 'Bật micro' : 'Tắt micro') : (isMuted ? 'Unmute microphone' : 'Mute microphone')}
               aria-pressed={isMuted}
-              className="flex flex-col items-center gap-1.5 group cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:outline-none rounded-2xl"
+              className="flex flex-col items-center gap-1.5 group cursor-pointer focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:outline-none rounded-2xl"
             >
               <div className={`w-11 h-11 rounded-2xl flex items-center justify-center border transition-all shadow-xs ${
                 isMuted 
@@ -257,7 +257,7 @@ export default function CallScreen({
 
             <button
               aria-label={language === 'vi' ? 'Mở bàn phím số' : 'Open Keypad'}
-              className="flex flex-col items-center gap-1.5 group cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:outline-none rounded-2xl"
+              className="flex flex-col items-center gap-1.5 group cursor-pointer focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:outline-none rounded-2xl"
             >
               <div className="w-11 h-11 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-all shadow-xs">
                 <Grid3X3 className="w-4 h-4" />
@@ -271,11 +271,11 @@ export default function CallScreen({
               onClick={() => setIsSpeaker(!isSpeaker)}
               aria-label={language === 'vi' ? (isSpeaker ? 'Tắt loa ngoài' : 'Bật loa ngoài') : (isSpeaker ? 'Turn off speaker' : 'Turn on speaker')}
               aria-pressed={isSpeaker}
-              className="flex flex-col items-center gap-1.5 group cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:outline-none rounded-2xl"
+              className="flex flex-col items-center gap-1.5 group cursor-pointer focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:outline-none rounded-2xl"
             >
               <div className={`w-11 h-11 rounded-2xl flex items-center justify-center border transition-all shadow-xs ${
                 isSpeaker 
-                  ? 'bg-blue-600 border-blue-600 text-white shadow-md shadow-blue-600/20' 
+                  ? 'bg-teal-700 border-teal-700 text-white shadow-md shadow-teal-700/20' 
                   : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300'
               }`}>
                 <Volume2 className="w-4 h-4" />
@@ -287,7 +287,7 @@ export default function CallScreen({
 
             <button
               aria-label={language === 'vi' ? 'Mở danh bạ' : 'Open Contacts'}
-              className="flex flex-col items-center gap-1.5 group cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:outline-none rounded-2xl"
+              className="flex flex-col items-center gap-1.5 group cursor-pointer focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:outline-none rounded-2xl"
             >
               <div className="w-11 h-11 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-all shadow-xs">
                 <UserCircle2 className="w-4 h-4" />

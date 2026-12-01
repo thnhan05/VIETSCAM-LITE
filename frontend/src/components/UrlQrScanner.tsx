@@ -78,7 +78,7 @@ export default function UrlQrScanner({ language = 'vi' }: { language?: 'en' | 'v
       case 'MEDIUM':
         return 'text-amber-800 bg-amber-50 border-amber-300'
       case 'LOW':
-        return 'text-blue-700 bg-blue-50 border-blue-200'
+        return 'text-teal-700 bg-teal-50 border-teal-200'
       default:
         return 'text-emerald-700 bg-emerald-50 border-emerald-300'
     }
@@ -114,7 +114,7 @@ export default function UrlQrScanner({ language = 'vi' }: { language?: 'en' | 'v
                 }}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
                   activeMode === 'url'
-                    ? 'bg-slate-900 text-white shadow-xs'
+                    ? 'bg-[#0B1F3A] text-white shadow-xs'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
                 }`}
               >
@@ -129,7 +129,7 @@ export default function UrlQrScanner({ language = 'vi' }: { language?: 'en' | 'v
                 }}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
                   activeMode === 'qr'
-                    ? 'bg-slate-900 text-white shadow-xs'
+                    ? 'bg-[#0B1F3A] text-white shadow-xs'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
                 }`}
               >
@@ -155,7 +155,7 @@ export default function UrlQrScanner({ language = 'vi' }: { language?: 'en' | 'v
               value={inputVal}
               onChange={e => setInputVal(e.target.value)}
               placeholder={activeMode === 'url' ? 'https://techcombank-xacminh-smartotp.top/verify' : 'https://pay-qr.xyz/auth?code=...'}
-              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 transition font-mono shadow-xs"
+              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-teal-600 focus:outline-none focus:ring-1 focus:ring-teal-600 transition font-mono shadow-xs"
             />
           </div>
 
@@ -168,7 +168,7 @@ export default function UrlQrScanner({ language = 'vi' }: { language?: 'en' | 'v
                   setInputVal(p.url)
                   void handleScan(p.url)
                 }}
-                className="text-[11px] px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 hover:text-blue-700 hover:bg-blue-50 hover:border-blue-200 transition font-medium cursor-pointer shadow-xs"
+                className="text-[11px] px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 hover:text-teal-700 hover:bg-teal-50 hover:border-teal-200 transition font-medium cursor-pointer shadow-xs"
               >
                 {p.label}
               </button>
@@ -179,7 +179,7 @@ export default function UrlQrScanner({ language = 'vi' }: { language?: 'en' | 'v
             type="button"
             onClick={() => void handleScan(inputVal)}
             disabled={isLoading || !inputVal.trim()}
-            className="w-full control-button px-4 py-2.5 bg-slate-900 text-white font-bold hover:bg-blue-700 disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center gap-2 text-xs shadow-md shadow-blue-500/20 rounded-xl cursor-pointer"
+            className="w-full control-button px-4 py-2.5 bg-[#0B1F3A] text-white font-bold hover:bg-teal-700 disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center gap-2 text-xs shadow-md shadow-teal-600/20 rounded-xl cursor-pointer"
           >
             <Zap className="w-3.5 h-3.5" />
             {isLoading ? 'Đang Phân Tích Máy Chủ & Tên Miền...' : 'Kiểm Tra An Toàn Đường Dẫn'}

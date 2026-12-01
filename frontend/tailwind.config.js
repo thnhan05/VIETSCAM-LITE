@@ -8,18 +8,18 @@ export default {
     extend: {
       colors: {
         brand: {
-          teal: '#2563EB', // Fintech Trust Cobalt
-          'teal-light': '#3B82F6',
-          'teal-dark': '#1D4ED8',
-          indigo: '#0F172A', // Obsidian Slate Ink
-          violet: '#1E40AF',
-          cyan: '#0284C7',
+          teal: '#0F766E', // Deep Pine Teal
+          'teal-light': '#14B8A6',
+          'teal-dark': '#115E59',
+          indigo: '#0B1F3A', // Midnight Navy Ink
+          violet: '#0D9488',
+          cyan: '#0891B2',
         },
         dark: {
-          bg: '#F5F7FA',
+          bg: '#FAF8F5',
           card: '#FFFFFF',
-          surface: '#F8FAFC',
-          border: '#E2E8F0',
+          surface: '#F4F1EA',
+          border: '#E6E0D6',
         },
         safe: {
           DEFAULT: '#059669',

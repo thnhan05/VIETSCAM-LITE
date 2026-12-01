@@ -72,7 +72,7 @@ export const PitchDeckOverview: React.FC<PitchDeckOverviewProps> = ({
       title: isVi
         ? 'Kiến Trúc Bảo Mật Kép: Siêu Nhẹ Tại Biên + Riêng Tư Vi Phân'
         : 'Dual-Layer Architecture: Ultra-Light Edge Inference + Differential Privacy',
-      accent: 'text-blue-700 bg-blue-50 border-blue-200',
+      accent: 'text-teal-700 bg-teal-50 border-teal-200',
       summary: isVi
         ? 'VIETSCAM-LITE xử lý toàn bộ 18 đặc trưng hành vi & ngôn ngữ tiếng Việt ngay trên điện thoại với bộ nhớ chỉ 0.400 MB, đồng thời áp dụng Cơ chế Laplace ε-LDP (Local Differential Privacy) nếu cần tổng hợp tri thức liên kết.'
         : 'VIETSCAM-LITE scores 18 Vietnamese behavioral & linguistic features strictly on-device in just 0.400 MB, backed by ε-Local Differential Privacy (Laplace noise) before any federated sync.',
@@ -144,7 +144,7 @@ export const PitchDeckOverview: React.FC<PitchDeckOverviewProps> = ({
       subtitle: isVi
         ? '10 kịch bản Việt Nam (Công an giả, OTP, Hải quan...) + Nói mic STT 2 chiều liên tiếp.'
         : '10 Vietnamese scenarios + continuous 2-way mic STT.',
-      icon: <Radio className="w-5 h-5 text-blue-600" />,
+      icon: <Radio className="w-5 h-5 text-teal-700" />,
       badge: isVi ? 'Trực Tiếp' : 'Live Demo',
     },
     {
@@ -154,7 +154,7 @@ export const PitchDeckOverview: React.FC<PitchDeckOverviewProps> = ({
       subtitle: isVi
         ? 'Phát hiện tin nhắn SMS/Zalo mạo danh ngân hàng, việc nhẹ lương cao, đòi nợ giả.'
         : 'Scan phishing SMS/Zalo messages across bank & job scams.',
-      icon: <FileText className="w-5 h-5 text-blue-600" />,
+      icon: <FileText className="w-5 h-5 text-teal-700" />,
       badge: isVi ? 'Ngôn Ngữ' : 'NLP Engine',
     },
     {
@@ -164,7 +164,7 @@ export const PitchDeckOverview: React.FC<PitchDeckOverviewProps> = ({
       subtitle: isVi
         ? 'Phân tích tên miền mạo danh, file APK độc hại (VNeID giả) và mã QR lừa đảo.'
         : 'Inspect spoofed banking domains, rogue APKs, and QR links.',
-      icon: <Globe className="w-5 h-5 text-blue-600" />,
+      icon: <Globe className="w-5 h-5 text-teal-700" />,
       badge: isVi ? 'Chống Giả Mạo' : 'Anti-Phish',
     },
     {
@@ -212,9 +212,9 @@ export const PitchDeckOverview: React.FC<PitchDeckOverviewProps> = ({
                 href="https://techday.momo.vn/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50/70 px-3.5 py-1.5 text-[11px] font-bold text-blue-700 hover:bg-blue-100/70 transition"
+                className="inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-teal-50/70 px-3.5 py-1.5 text-[11px] font-bold text-teal-700 hover:bg-teal-100/70 transition"
               >
-                <Award className="w-3.5 h-3.5 text-blue-600" />
+                <Award className="w-3.5 h-3.5 text-teal-700" />
                 MoMo TechDay · {isVi ? 'Sản Phẩm Dự Thi' : 'Competition Entry'}
                 <ExternalLink className="w-3 h-3 opacity-70" />
               </a>
@@ -222,17 +222,17 @@ export const PitchDeckOverview: React.FC<PitchDeckOverviewProps> = ({
 
             {/* Typographic Hero Headline */}
             <div className="space-y-3.5">
-              <h2 className="font-display text-3xl sm:text-[2.65rem] font-extrabold tracking-tight text-slate-950 leading-[1.1]">
+              <h2 className="font-display text-3xl sm:text-[2.65rem] font-extrabold tracking-tight text-[#0B1F3A] leading-[1.1]">
                 {isVi ? (
                   <>
                     Lá Chắn Chống Lừa Đảo Tại Biên{' '}
-                    <span className="text-blue-600">Trong 4.34 ms</span>
+                    <span className="text-teal-700">Trong 4.34 ms</span>
                     {' '}Cho Người Việt.
                   </>
                 ) : (
                   <>
                     Privacy-Preserving Edge Scam Defense{' '}
-                    <span className="text-blue-600">in 4.34 ms</span>.
+                    <span className="text-teal-700">in 4.34 ms</span>.
                   </>
                 )}
               </h2>
@@ -248,7 +248,7 @@ export const PitchDeckOverview: React.FC<PitchDeckOverviewProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigateTab('detection')}
-                className="cursor-pointer inline-flex items-center gap-2.5 rounded-xl bg-slate-950 px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-blue-700 transition"
+                className="cursor-pointer inline-flex items-center gap-2.5 rounded-xl bg-[#0B1F3A] px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-teal-700 transition"
               >
                 <Radio className="w-4 h-4" />
                 {isVi ? 'Trải Nghiệm Demo Cuộc Gọi 2 Chiều' : 'Launch 2-Way Call Demo'}
@@ -258,28 +258,28 @@ export const PitchDeckOverview: React.FC<PitchDeckOverviewProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigateTab('privacy')}
-                className="cursor-pointer inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-800 hover:border-blue-300 hover:bg-blue-50/40 transition shadow-2xs"
+                className="cursor-pointer inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-800 hover:border-teal-300 hover:bg-teal-50/40 transition shadow-2xs"
               >
-                <Lock className="w-4 h-4 text-blue-600" />
+                <Lock className="w-4 h-4 text-teal-700" />
                 {isVi ? 'Chứng Minh Bảo Mật ε-LDP' : 'Inspect ε-LDP Proof'}
               </button>
             </div>
           </div>
 
           {/* Right Bento Grid: Flagship Crest + 4 KPI Benchmark Cards */}
-          <div className="rounded-3xl border border-slate-200 bg-slate-50/75 p-4 sm:p-5 space-y-3.5">
+          <div className="rounded-3xl border border-slate-200 bg-[#F6F3EC] p-4 sm:p-5 space-y-3.5">
             <div className="rounded-2xl border border-slate-200 bg-white p-4 flex items-center gap-4 shadow-2xs">
               <img
                 src="/vietscam-logo.png"
                 alt="VIETSCAM-LITE Crest"
-                className="h-16 w-16 sm:h-[74px] sm:w-[74px] rounded-full object-cover bg-white ring-2 ring-blue-100 shadow-xs shrink-0"
+                className="h-16 w-16 sm:h-[74px] sm:w-[74px] rounded-full object-cover bg-white ring-2 ring-teal-100 shadow-xs shrink-0"
               />
               <div className="min-w-0 space-y-1">
-                <span className="inline-flex items-center gap-1 rounded-md bg-blue-50 border border-blue-200 px-2 py-0.5 font-mono text-[10px] font-bold text-blue-700 uppercase">
+                <span className="inline-flex items-center gap-1 rounded-md bg-teal-50 border border-teal-200 px-2 py-0.5 font-mono text-[10px] font-bold text-teal-700 uppercase">
                   <Sparkles className="w-3 h-3" />
                   {isVi ? 'Thực Nghiệm Chuẩn Hóa' : 'Verified Benchmark'}
                 </span>
-                <p className="font-display text-sm sm:text-base font-extrabold text-slate-950 leading-snug">
+                <p className="font-display text-sm sm:text-base font-extrabold text-[#0B1F3A] leading-snug">
                   {isVi ? '181 mẫu kiểm thử · 10 kịch bản Việt Nam' : '181 benchmark samples · 10 Vietnamese scenarios'}
                 </p>
                 <p className="text-xs text-slate-500">
@@ -296,7 +296,7 @@ export const PitchDeckOverview: React.FC<PitchDeckOverviewProps> = ({
                   </span>
                   <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                 </div>
-                <p className="font-display text-2xl sm:text-3xl font-extrabold text-slate-950 font-mono tabular-nums">
+                <p className="font-display text-2xl sm:text-3xl font-extrabold text-[#0B1F3A] font-mono tabular-nums">
                   100%
                 </p>
                 <p className="text-[11px] text-slate-600 mt-1">
@@ -309,9 +309,9 @@ export const PitchDeckOverview: React.FC<PitchDeckOverviewProps> = ({
                   <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500">
                     {isVi ? 'Độ Trễ Biên' : 'Edge Latency'}
                   </span>
-                  <Zap className="w-4 h-4 text-blue-600" />
+                  <Zap className="w-4 h-4 text-teal-700" />
                 </div>
-                <p className="font-display text-2xl sm:text-3xl font-extrabold text-slate-950 font-mono tabular-nums">
+                <p className="font-display text-2xl sm:text-3xl font-extrabold text-[#0B1F3A] font-mono tabular-nums">
                   4.34<span className="text-sm font-bold text-slate-500 ml-0.5">ms</span>
                 </p>
                 <p className="text-[11px] text-slate-600 mt-1 font-mono tabular-nums">
@@ -324,9 +324,9 @@ export const PitchDeckOverview: React.FC<PitchDeckOverviewProps> = ({
                   <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500">
                     {isVi ? 'Dung Lượng Model' : 'Model Size'}
                   </span>
-                  <Cpu className="w-4 h-4 text-blue-600" />
+                  <Cpu className="w-4 h-4 text-teal-700" />
                 </div>
-                <p className="font-display text-2xl sm:text-3xl font-extrabold text-slate-950 font-mono tabular-nums">
+                <p className="font-display text-2xl sm:text-3xl font-extrabold text-[#0B1F3A] font-mono tabular-nums">
                   0.40<span className="text-sm font-bold text-slate-500 ml-0.5">MB</span>
                 </p>
                 <p className="text-[11px] text-slate-600 mt-1 font-mono tabular-nums">
@@ -356,16 +356,16 @@ export const PitchDeckOverview: React.FC<PitchDeckOverviewProps> = ({
       {/* 2. ABOUT SECTION: CONTESTANTS (SINH VIÊN DỰ THI) & SPONSORING RESEARCH LAB */}
       <section className="card-panel rounded-[28px] overflow-hidden bg-white border border-slate-200">
         {/* Header Bar */}
-        <div className="border-b border-slate-200 bg-slate-50/75 px-6 sm:px-8 py-5 flex flex-wrap items-center justify-between gap-4">
+        <div className="border-b border-slate-200 bg-[#F6F3EC] px-6 sm:px-8 py-5 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
             <div className="grid h-11 w-11 place-items-center rounded-2xl bg-slate-950 text-white shadow-xs">
               <Users className="w-5 h-5" />
             </div>
             <div>
-              <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-blue-600">
+              <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-teal-700">
                 {isVi ? 'GIỚI THIỆU ĐỘI THI & ĐƠN VỊ HƯỚNG DẪN' : 'ABOUT CONTESTANTS & ADVISORY LAB'}
               </span>
-              <h3 className="font-display text-lg sm:text-xl font-extrabold text-slate-950">
+              <h3 className="font-display text-lg sm:text-xl font-extrabold text-[#0B1F3A]">
                 {isVi
                   ? 'Sinh Viên Dự Thi MoMo TechDay · Bảo Trợ Chuyên Môn Bởi NTU Speech Lab'
                   : 'MoMo TechDay Student Team · Advised by NTU Speech Lab'}
@@ -377,9 +377,9 @@ export const PitchDeckOverview: React.FC<PitchDeckOverviewProps> = ({
             href="https://techday.momo.vn/"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-800 hover:border-blue-300 hover:text-blue-700 transition shadow-2xs"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-800 hover:border-teal-300 hover:text-teal-700 transition shadow-2xs"
           >
-            <Award className="w-3.5 h-3.5 text-blue-600" />
+            <Award className="w-3.5 h-3.5 text-teal-700" />
             MoMo TechDay
             <ExternalLink className="w-3 h-3 text-slate-400" />
           </a>
@@ -390,25 +390,25 @@ export const PitchDeckOverview: React.FC<PitchDeckOverviewProps> = ({
           <div>
             <div className="flex items-center justify-between mb-3.5">
               <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                <UserCheck className="w-3.5 h-3.5 text-blue-600" />
+                <UserCheck className="w-3.5 h-3.5 text-teal-700" />
                 {isVi ? 'Sinh Viên Dự Thi (2 Thành Viên)' : 'Student Contestants (2 Members)'}
               </span>
             </div>
 
             <div className="grid gap-5 md:grid-cols-2">
               {/* Member 1: Võ Thiện Nhân */}
-              <div className="group rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 hover:border-blue-300 hover:shadow-md transition-all shadow-2xs flex flex-col justify-between gap-4">
+              <div className="group rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 hover:border-teal-300 hover:shadow-md transition-all shadow-2xs flex flex-col justify-between gap-4">
                 <div className="space-y-4">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3.5 min-w-0">
-                      <div className="grid h-12 w-12 place-items-center rounded-2xl bg-slate-950 text-white font-display text-sm font-extrabold shadow-xs shrink-0">
+                      <div className="grid h-12 w-12 place-items-center rounded-2xl bg-[#0B1F3A] text-white font-display text-sm font-extrabold shadow-xs shrink-0">
                         TN
                       </div>
                       <div className="min-w-0">
-                        <span className="block font-mono text-[10px] font-bold uppercase tracking-wider text-blue-600 truncate">
+                        <span className="block font-mono text-[10px] font-bold uppercase tracking-wider text-teal-700 truncate">
                           {isVi ? 'Sinh Viên Dự Thi · HUTECH & InSec Lab' : 'Contestant · HUTECH & InSec Lab'}
                         </span>
-                        <h4 className="font-display text-lg font-extrabold text-slate-950 truncate">
+                        <h4 className="font-display text-lg font-extrabold text-[#0B1F3A] truncate">
                           Võ Thiện Nhân
                         </h4>
                       </div>
@@ -418,7 +418,7 @@ export const PitchDeckOverview: React.FC<PitchDeckOverviewProps> = ({
                       href="https://thnhan05.github.io/thiennhanvo/"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 font-mono text-[10px] font-bold text-blue-700 hover:bg-blue-100 transition shrink-0 whitespace-nowrap"
+                      className="inline-flex items-center gap-1 rounded-full border border-teal-200 bg-teal-50 px-2.5 py-1 font-mono text-[10px] font-bold text-teal-700 hover:bg-teal-100 transition shrink-0 whitespace-nowrap"
                     >
                       Nature Food · IF 24.7
                       <ExternalLink className="w-2.5 h-2.5" />
@@ -466,7 +466,7 @@ export const PitchDeckOverview: React.FC<PitchDeckOverviewProps> = ({
                       href="https://thnhan05.github.io/thiennhanvo/"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[10px] font-mono font-bold text-blue-700 hover:underline inline-flex items-center gap-0.5 shrink-0"
+                      className="text-[10px] font-mono font-bold text-teal-700 hover:underline inline-flex items-center gap-0.5 shrink-0"
                     >
                       {isVi ? 'Hồ sơ' : 'Portfolio'}
                       <ExternalLink className="w-2.5 h-2.5" />
@@ -509,18 +509,18 @@ export const PitchDeckOverview: React.FC<PitchDeckOverviewProps> = ({
               </div>
 
               {/* Member 2: Châu Khả Hân */}
-              <div className="group rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 hover:border-blue-300 hover:shadow-md transition-all shadow-2xs flex flex-col justify-between gap-4">
+              <div className="group rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 hover:border-teal-300 hover:shadow-md transition-all shadow-2xs flex flex-col justify-between gap-4">
                 <div className="space-y-4">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3.5 min-w-0">
-                      <div className="grid h-12 w-12 place-items-center rounded-2xl bg-blue-600 text-white font-display text-sm font-extrabold shadow-xs shrink-0">
+                      <div className="grid h-12 w-12 place-items-center rounded-2xl bg-teal-700 text-white font-display text-sm font-extrabold shadow-xs shrink-0">
                         KH
                       </div>
                       <div className="min-w-0">
-                        <span className="block font-mono text-[10px] font-bold uppercase tracking-wider text-blue-600 truncate">
+                        <span className="block font-mono text-[10px] font-bold uppercase tracking-wider text-teal-700 truncate">
                           {isVi ? 'Sinh Viên · ĐH Ngân Hàng TP. HCM' : 'Student · Ho Chi Minh Univ. of Banking'}
                         </span>
-                        <h4 className="font-display text-lg font-extrabold text-slate-950 truncate">
+                        <h4 className="font-display text-lg font-extrabold text-[#0B1F3A] truncate">
                           Châu Khả Hân
                         </h4>
                       </div>
@@ -579,7 +579,7 @@ export const PitchDeckOverview: React.FC<PitchDeckOverviewProps> = ({
           </div>
 
           {/* Research Lab & Advisor Banner */}
-          <div className="rounded-2xl border border-slate-200 bg-slate-950 text-white p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+          <div className="rounded-2xl border border-[#1E3A5F] bg-gradient-to-br from-[#0B1F3A] via-[#0F2A4D] to-[#0D4A47] text-white p-5 sm:p-6 shadow-md flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
             <div className="space-y-3 max-w-2xl">
               <div className="flex flex-wrap items-center gap-3">
                 <a
@@ -594,7 +594,7 @@ export const PitchDeckOverview: React.FC<PitchDeckOverviewProps> = ({
                     className="h-7 w-auto object-contain"
                   />
                 </a>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-400/30 bg-blue-500/15 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-blue-200">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-400/30 bg-teal-600/15 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-teal-200">
                   <GraduationCap className="w-3.5 h-3.5" />
                   {isVi ? 'Hướng Dẫn & Bảo Trợ Khoa Học' : 'Academic Supervision & Sponsorship'}
                 </span>
@@ -614,11 +614,11 @@ export const PitchDeckOverview: React.FC<PitchDeckOverviewProps> = ({
 
             <div className="rounded-2xl border border-white/15 bg-white/5 p-4 sm:p-5 flex flex-col justify-between gap-3 shrink-0 lg:min-w-[330px]">
               <div className="flex items-center gap-3">
-                <div className="grid h-11 w-11 place-items-center rounded-xl bg-blue-600 text-white font-display text-sm font-extrabold shrink-0">
+                <div className="grid h-11 w-11 place-items-center rounded-xl bg-teal-700 text-white font-display text-sm font-extrabold shrink-0">
                   HL
                 </div>
                 <div>
-                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-blue-300 block">
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-teal-300 block">
                     {isVi ? 'Giáo Sư Hướng Dẫn' : 'Faculty Advisor'}
                   </span>
                   <p className="font-display text-base font-extrabold text-white">
@@ -634,7 +634,7 @@ export const PitchDeckOverview: React.FC<PitchDeckOverviewProps> = ({
                 href="https://labspotlight.ntu.edu.tw/en/labs/cmta2d7du002ka9http80ay44"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-2 text-xs font-bold text-slate-950 hover:bg-blue-50 transition"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-2 text-xs font-bold text-[#0B1F3A] hover:bg-teal-50 transition"
               >
                 {isVi ? 'Mở Hồ Sơ NTU Speech Lab' : 'View NTU Speech Lab Profile'}
                 <ExternalLink className="w-3.5 h-3.5" />
@@ -646,9 +646,9 @@ export const PitchDeckOverview: React.FC<PitchDeckOverviewProps> = ({
 
       {/* 3. INTERACTIVE PITCH DECK SLIDE VIEWER */}
       <section className="card-panel rounded-[28px] overflow-hidden bg-white border border-slate-200">
-        <div className="border-b border-slate-200 bg-slate-50/75 px-6 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="border-b border-slate-200 bg-[#F6F3EC] px-6 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="grid h-8 w-8 place-items-center rounded-lg bg-slate-950 text-white">
+            <div className="grid h-8 w-8 place-items-center rounded-lg bg-[#0B1F3A] text-white">
               <Compass className="w-4 h-4" />
             </div>
             <div>
@@ -669,7 +669,7 @@ export const PitchDeckOverview: React.FC<PitchDeckOverviewProps> = ({
                 onClick={() => setActiveSlide(idx)}
                 className={`cursor-pointer px-3 py-1.5 rounded-lg text-xs font-bold transition font-mono tabular-nums ${
                   activeSlide === idx
-                    ? 'bg-slate-950 text-white shadow-2xs'
+                    ? 'bg-[#0B1F3A] text-white shadow-2xs'
                     : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                 }`}
               >
@@ -686,7 +686,7 @@ export const PitchDeckOverview: React.FC<PitchDeckOverviewProps> = ({
             >
               {pitchSlides[activeSlide].badge}
             </span>
-            <h4 className="font-display text-xl sm:text-2xl font-extrabold text-slate-950 tracking-tight">
+            <h4 className="font-display text-xl sm:text-2xl font-extrabold text-[#0B1F3A] tracking-tight">
               {pitchSlides[activeSlide].title}
             </h4>
             <p className="text-sm text-slate-600 leading-relaxed max-w-3xl">
@@ -698,13 +698,13 @@ export const PitchDeckOverview: React.FC<PitchDeckOverviewProps> = ({
             {pitchSlides[activeSlide].bullets.map((b, i) => (
               <div
                 key={b.label}
-                className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5 space-y-2 hover:border-blue-300 hover:bg-white transition"
+                className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5 space-y-2 hover:border-teal-300 hover:bg-white transition"
               >
                 <div className="flex items-center gap-2.5">
-                  <span className="grid h-6 w-6 place-items-center rounded-md bg-slate-950 text-[11px] font-mono font-bold text-white shrink-0">
+                  <span className="grid h-6 w-6 place-items-center rounded-md bg-[#0B1F3A] text-[11px] font-mono font-bold text-white shrink-0">
                     {i + 1}
                   </span>
-                  <h5 className="font-display text-sm font-bold text-slate-950">{b.label}</h5>
+                  <h5 className="font-display text-sm font-bold text-[#0B1F3A]">{b.label}</h5>
                 </div>
                 <p className="text-xs text-slate-600 leading-relaxed">{b.detail}</p>
               </div>
@@ -718,10 +718,10 @@ export const PitchDeckOverview: React.FC<PitchDeckOverviewProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 bg-slate-50">
-              <Layers className="w-4 h-4 text-blue-600" />
+              <Layers className="w-4 h-4 text-teal-700" />
             </div>
             <div>
-              <h3 className="font-display text-base sm:text-lg font-extrabold text-slate-950">
+              <h3 className="font-display text-base sm:text-lg font-extrabold text-[#0B1F3A]">
                 {isVi ? 'Chuyển Nhanh Tới Các Phân Hệ Demo Sản Phẩm' : 'Product Demo Modules'}
               </h3>
               <p className="text-xs text-slate-500">
@@ -739,28 +739,28 @@ export const PitchDeckOverview: React.FC<PitchDeckOverviewProps> = ({
               key={item.id}
               type="button"
               onClick={() => onNavigateTab(item.id)}
-              className="group cursor-pointer text-left rounded-2xl border border-slate-200 bg-slate-50/60 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-400 hover:bg-white hover:shadow-md flex flex-col justify-between"
+              className="group cursor-pointer text-left rounded-2xl border border-slate-200 bg-[#FAF8F5] p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-teal-400 hover:bg-white hover:shadow-md flex flex-col justify-between"
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-[11px] font-bold text-slate-400">
                     DEMO {item.step}
                   </span>
-                  <div className="grid h-8 w-8 place-items-center rounded-lg bg-white border border-slate-200 group-hover:border-blue-200 group-hover:bg-blue-50 transition">
+                  <div className="grid h-8 w-8 place-items-center rounded-lg bg-white border border-slate-200 group-hover:border-teal-200 group-hover:bg-teal-50 transition">
                     {item.icon}
                   </div>
                 </div>
                 <span className="inline-block font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-white text-slate-700 border border-slate-200">
                   {item.badge}
                 </span>
-                <h4 className="font-display text-sm font-bold text-slate-950 group-hover:text-blue-700 transition">
+                <h4 className="font-display text-sm font-bold text-[#0B1F3A] group-hover:text-teal-700 transition">
                   {item.title}
                 </h4>
                 <p className="text-xs text-slate-600 leading-relaxed">
                   {item.subtitle}
                 </p>
               </div>
-              <div className="mt-4 pt-3 border-t border-slate-200/80 inline-flex items-center gap-1 text-xs font-bold text-slate-900 group-hover:text-blue-700">
+              <div className="mt-4 pt-3 border-t border-slate-200/80 inline-flex items-center gap-1 text-xs font-bold text-slate-900 group-hover:text-teal-700">
                 {isVi ? 'Mở Demo' : 'Open Demo'}
                 <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
               </div>

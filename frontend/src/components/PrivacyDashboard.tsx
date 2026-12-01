@@ -47,7 +47,7 @@ function StatRow({
     <div className="flex flex-col gap-1">
       <span className="text-xs text-slate-500 font-mono uppercase font-bold tracking-wider">{label}</span>
       <div className="flex items-baseline gap-2">
-        <span className={`font-mono font-extrabold ${isText ? 'text-lg text-slate-800' : 'text-3xl'} ${highlight ? 'text-blue-600' : 'text-slate-900'}`}>
+        <span className={`font-mono font-extrabold ${isText ? 'text-lg text-slate-800' : 'text-3xl'} ${highlight ? 'text-teal-700' : 'text-slate-900'}`}>
           {value}
         </span>
         {unit && <span className="text-base text-slate-500 font-mono font-semibold">{unit}</span>}
@@ -72,14 +72,14 @@ export default function PrivacyDashboard({
 
   const maxPrivacyBudget = 1.0
   const budgetPercent = Math.min((privacyBudget / maxPrivacyBudget) * 100, 100)
-  const budgetColor = budgetPercent < 30 ? '#2563EB' : budgetPercent < 70 ? '#D97706' : '#E11D48'
+  const budgetColor = budgetPercent < 30 ? '#0F766E' : budgetPercent < 70 ? '#D97706' : '#E11D48'
 
   return (
     <div className="space-y-8">
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p className="text-xs text-blue-600 font-mono tracking-[3px] uppercase font-bold mb-1">
+          <p className="text-xs text-teal-700 font-mono tracking-[3px] uppercase font-bold mb-1">
             Báo Cáo Minh Bạch Quyền Riêng Tư
           </p>
           <h2 className="text-2xl font-extrabold text-slate-900 font-mono tracking-tight sm:text-3xl">
@@ -89,19 +89,19 @@ export default function PrivacyDashboard({
             Sự thật: Hoàn toàn không biết gì về cuộc gọi của bạn. Dưới đây là minh chứng toán học.
           </p>
         </div>
-        <div className="flex items-center gap-2 bg-blue-50 border border-blue-200 rounded-full px-4 py-2 self-start shadow-xs">
-          <Shield className="w-4 h-4 text-blue-600" />
-          <span className="text-blue-700 text-xs font-mono tracking-wider font-bold">ĐÃ XÁC MINH TOÁN HỌC</span>
+        <div className="flex items-center gap-2 bg-teal-50 border border-teal-200 rounded-full px-4 py-2 self-start shadow-xs">
+          <Shield className="w-4 h-4 text-teal-700" />
+          <span className="text-teal-700 text-xs font-mono tracking-wider font-bold">ĐÃ XÁC MINH TOÁN HỌC</span>
         </div>
       </div>
 
       {/* Three column grid */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* ON DEVICE */}
-        <div className="glass-card p-6 shadow-xs border-blue-200">
+        <div className="glass-card p-6 shadow-xs border-teal-200">
           <div className="flex items-center gap-3 mb-6">
-            <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center shadow-xs">
-              <Cpu className="w-5 h-5 text-blue-600" />
+            <div className="w-9 h-9 rounded-xl bg-teal-50 border border-teal-200 flex items-center justify-center shadow-xs">
+              <Cpu className="w-5 h-5 text-teal-700" />
             </div>
             <span className="text-sm font-mono tracking-[2px] text-slate-900 uppercase font-bold">Lưu Trữ Tại Thiết Bị</span>
           </div>
@@ -149,11 +149,11 @@ export default function PrivacyDashboard({
                 </div>
                 <div className="h-2.5 bg-slate-100 border border-slate-200 rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-blue-600 rounded-full transition-all duration-1000"
+                    className="h-full bg-teal-700 rounded-full transition-all duration-1000"
                     style={{ width: `${Math.max((totalDataTransmitted / 2000) * 100, 0.5)}%` }}
                   />
                 </div>
-                <p className="text-xs text-blue-700 font-mono font-bold mt-2">
+                <p className="text-xs text-teal-700 font-mono font-bold mt-2">
                   {totalDataTransmitted.toFixed(1)} KB — chiếm {((totalDataTransmitted / 2000) * 100).toFixed(3)}% một trang web thông thường
                 </p>
               </div>
@@ -218,8 +218,8 @@ export default function PrivacyDashboard({
           className="w-full px-6 py-4 flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer"
         >
           <div className="flex items-center gap-3.5">
-            <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center shadow-xs">
-              <Lock className="w-5 h-5 text-blue-600" />
+            <div className="w-9 h-9 rounded-xl bg-teal-50 border border-teal-200 flex items-center justify-center shadow-xs">
+              <Lock className="w-5 h-5 text-teal-700" />
             </div>
             <div className="text-left">
               <p className="text-base font-bold text-slate-900">Kiểm Tra Bản Cập Nhật Gradient Gần Nhất</p>
@@ -251,7 +251,7 @@ export default function PrivacyDashboard({
                     [
                     {lastGradientVector.map((v, i) => (
                       <span key={i}>
-                        <span className={Math.abs(v) > 0.0003 ? 'text-blue-600 font-bold' : 'text-slate-400'}>
+                        <span className={Math.abs(v) > 0.0003 ? 'text-teal-700 font-bold' : 'text-slate-400'}>
                           {v.toFixed(6)}
                         </span>
                         {i < lastGradientVector.length - 1 ? ', ' : ''}
@@ -269,20 +269,20 @@ export default function PrivacyDashboard({
               <div>
                 <div className="flex items-center justify-between mb-2.5">
                   <div className="flex items-center gap-2">
-                    <Eye className="w-4 h-4 text-blue-600" />
+                    <Eye className="w-4 h-4 text-teal-700" />
                     <p className="text-xs font-mono text-slate-900 uppercase font-bold tracking-wider">
                       Những gì thực sự diễn ra (chỉ trên thiết bị)
                     </p>
                   </div>
                   <button
                     onClick={() => setShowTranscript(v => !v)}
-                    className="text-xs font-mono text-blue-600 hover:text-blue-800 font-bold transition-colors flex items-center gap-1 cursor-pointer"
+                    className="text-xs font-mono text-teal-700 hover:text-teal-800 font-bold transition-colors flex items-center gap-1 cursor-pointer"
                   >
                     {showTranscript ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                     {showTranscript ? 'Ẩn' : 'Hiện'}
                   </button>
                 </div>
-                <div className="bg-white rounded-xl p-4 border border-blue-200 relative overflow-hidden shadow-xs">
+                <div className="bg-white rounded-xl p-4 border border-teal-200 relative overflow-hidden shadow-xs">
                   <p className="text-xs text-slate-500 font-mono mb-2 font-medium">
                     Lời thoại thực tế (không bao giờ truyền đi)
                   </p>
@@ -297,7 +297,7 @@ export default function PrivacyDashboard({
                     <div className="absolute inset-0 flex items-center justify-center bg-white/70 backdrop-blur-xs">
                       <button
                         onClick={() => setShowTranscript(true)}
-                        className="flex items-center gap-2 px-3.5 py-1.5 bg-blue-50 border border-blue-200 rounded-full text-xs text-blue-700 font-mono font-bold hover:bg-blue-100 transition-colors shadow-xs cursor-pointer"
+                        className="flex items-center gap-2 px-3.5 py-1.5 bg-teal-50 border border-teal-200 rounded-full text-xs text-teal-700 font-mono font-bold hover:bg-teal-100 transition-colors shadow-xs cursor-pointer"
                       >
                         <Eye className="w-3.5 h-3.5" />
                         Bấm để hiện (chỉ lưu trên máy)
@@ -315,12 +315,12 @@ export default function PrivacyDashboard({
             </div>
 
             {/* Contrast summary */}
-            <div className="bg-gradient-to-r from-blue-50/50 via-white to-rose-50/50 border border-slate-200 rounded-xl p-5 shadow-xs">
+            <div className="bg-gradient-to-r from-teal-50/50 via-white to-rose-50/50 border border-slate-200 rounded-xl p-5 shadow-xs">
               <div className="grid grid-cols-3 gap-4 text-center">
                 <div>
                   <p className="text-xs text-slate-500 font-mono uppercase font-bold tracking-wider mb-1">Lời thoại đầy đủ</p>
                   <p className="text-2xl font-extrabold text-slate-900 font-mono">~200 ký tự</p>
-                  <p className="text-xs text-blue-700 font-mono font-bold">chỉ lưu tại máy</p>
+                  <p className="text-xs text-teal-700 font-mono font-bold">chỉ lưu tại máy</p>
                 </div>
                 <div className="flex items-center justify-center text-slate-400 font-mono text-2xl font-bold">→</div>
                 <div>

@@ -15,7 +15,7 @@ const THRESHOLDS = [0.3, 0.5, 0.75]
 const GRADIENT_STOPS = [
   { score: 0, color: '#10B981' }, // Luminous Emerald
   { score: 0.3, color: '#06B6D4' }, // Radiant Cyan
-  { score: 0.5, color: '#2563EB' }, // Electric Indigo (Decision Boundary Theta=0.50)
+  { score: 0.5, color: '#0F766E' }, // Electric Indigo (Decision Boundary Theta=0.50)
   { score: 0.75, color: '#F59E0B' }, // Warning Amber
   { score: 1, color: '#F43F5E' }, // Neon Rose Threat
 ]
@@ -148,7 +148,7 @@ export default function ScoreGauge({ score, label = 'Chỉ Số Rủi Ro Lừa �
       {/* Top Header telemetry */}
       <div className="w-full flex items-center justify-between mb-2 pb-2 border-b border-slate-200 text-[11px] font-mono text-slate-500">
         <div className="flex items-center gap-1.5">
-          <Compass className="w-3.5 h-3.5 text-blue-600" />
+          <Compass className="w-3.5 h-3.5 text-teal-700" />
           <span className="font-semibold text-slate-700">RADAR GIÁM SÁT BIÊN</span>
         </div>
         <div className="flex items-center gap-1">
@@ -217,7 +217,7 @@ export default function ScoreGauge({ score, label = 'Chỉ Số Rủi Ro Lừa �
             <linearGradient id="scoreGaugeActiveGradient" x1="0%" y1="0%" x2="100%" y2="0%">
               <stop offset="0%" stopColor="#10B981" />
               <stop offset="35%" stopColor="#06B6D4" />
-              <stop offset="65%" stopColor="#2563EB" />
+              <stop offset="65%" stopColor="#0F766E" />
               <stop offset="100%" stopColor="#F43F5E" />
             </linearGradient>
 
@@ -309,7 +309,7 @@ export default function ScoreGauge({ score, label = 'Chỉ Số Rủi Ro Lừa �
                 y1={y1}
                 x2={x2}
                 y2={y2}
-                stroke={tick === 0.5 ? '#2563EB' : '#94A3B8'}
+                stroke={tick === 0.5 ? '#0F766E' : '#94A3B8'}
                 strokeWidth={tick === 0.5 ? 2.5 : 1.2}
                 strokeLinecap="round"
               />
@@ -352,7 +352,7 @@ export default function ScoreGauge({ score, label = 'Chỉ Số Rủi Ro Lừa �
         {[
           { label: 'An Toàn', range: '<30%', color: '#10B981' },
           { label: 'Thận Trọng', range: '30-49%', color: '#06B6D4' },
-          { label: 'Nguy Cơ (θ)', range: '50-74%', color: '#2563EB' },
+          { label: 'Nguy Cơ (θ)', range: '50-74%', color: '#0F766E' },
           { label: 'Báo Động', range: '≥75%', color: '#F43F5E' },
         ].map(item => (
           <div key={item.label} className="flex flex-col items-center">

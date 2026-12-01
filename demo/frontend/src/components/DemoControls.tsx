@@ -1,8 +1,10 @@
 import React, { useState } from 'react'
-import { Play, Mic, MicOff, AlertTriangle, Phone, Shield, ShieldAlert, Radio, SlidersHorizontal, Globe } from 'lucide-react'
+import { Play, Mic, MicOff, AlertTriangle, Phone, Shield, ShieldAlert, Radio, SlidersHorizontal, AudioLines } from 'lucide-react'
+import { localizeCallDescription } from '../utils/i18n'
 
 interface DemoControlsProps {
   onSelectCall: (callId: string) => void
+  onStartLiveMic: () => void
   onToggleMic: () => void
   onSelectMicDevice: (deviceValue: string) => void
   isCallActive: boolean
@@ -10,88 +12,76 @@ interface DemoControlsProps {
   selectedMicDevice: string
   micDevices: Array<{ value: string; label: string }>
   availableCalls: Array<{ id: string; description: string }>
+  language?: 'en' | 'vi'
+  sttSupported?: boolean
 }
 
-const callIcons: Record<string, { icon: React.ReactNode; color: string; tag: string }> = {
+const callIcons: Record<string, { icon: React.ReactNode; color: string }> = {
   vi_police_investigation: {
     icon: <ShieldAlert className="w-4 h-4 text-rose-600" />,
     color: 'hover:bg-rose-50/80 hover:border-rose-300 border-slate-200 bg-white',
-    tag: 'VIETNAMESE',
   },
   vi_bank_otp_theft: {
     icon: <AlertTriangle className="w-4 h-4 text-amber-600" />,
     color: 'hover:bg-amber-50/80 hover:border-amber-300 border-slate-200 bg-white',
-    tag: 'VIETNAMESE',
   },
   vi_delivery_customs: {
     icon: <AlertTriangle className="w-4 h-4 text-orange-600" />,
     color: 'hover:bg-orange-50/80 hover:border-orange-300 border-slate-200 bg-white',
-    tag: 'VIETNAMESE',
   },
   vi_investment_forex: {
     icon: <AlertTriangle className="w-4 h-4 text-yellow-600" />,
     color: 'hover:bg-yellow-50/80 hover:border-yellow-300 border-slate-200 bg-white',
-    tag: 'VIETNAMESE',
   },
   vi_job_offer: {
     icon: <AlertTriangle className="w-4 h-4 text-purple-600" />,
     color: 'hover:bg-purple-50/80 hover:border-purple-300 border-slate-200 bg-white',
-    tag: 'VIETNAMESE',
   },
   vi_legitimate: {
     icon: <Shield className="w-4 h-4 text-emerald-600" />,
     color: 'hover:bg-emerald-50/80 hover:border-emerald-300 border-slate-200 bg-white',
-    tag: 'VIETNAMESE',
   },
   irs_scam: {
     icon: <AlertTriangle className="w-4 h-4 text-rose-600" />,
     color: 'hover:bg-rose-50/80 hover:border-rose-300 border-slate-200 bg-white',
-    tag: 'ENGLISH',
   },
   tech_support: {
     icon: <AlertTriangle className="w-4 h-4 text-orange-600" />,
     color: 'hover:bg-orange-50/80 hover:border-orange-300 border-slate-200 bg-white',
-    tag: 'ENGLISH',
   },
   bank_fraud: {
     icon: <AlertTriangle className="w-4 h-4 text-amber-600" />,
     color: 'hover:bg-amber-50/80 hover:border-amber-300 border-slate-200 bg-white',
-    tag: 'ENGLISH',
   },
   crypto_investment: {
     icon: <AlertTriangle className="w-4 h-4 text-yellow-600" />,
     color: 'hover:bg-yellow-50/80 hover:border-yellow-300 border-slate-200 bg-white',
-    tag: 'ENGLISH',
   },
   grandparent: {
     icon: <AlertTriangle className="w-4 h-4 text-pink-600" />,
     color: 'hover:bg-pink-50/80 hover:border-pink-300 border-slate-200 bg-white',
-    tag: 'ENGLISH',
   },
   amazon_refund: {
     icon: <AlertTriangle className="w-4 h-4 text-amber-600" />,
     color: 'hover:bg-amber-50/80 hover:border-amber-300 border-slate-200 bg-white',
-    tag: 'ENGLISH',
   },
   utility_shutoff: {
     icon: <AlertTriangle className="w-4 h-4 text-orange-600" />,
     color: 'hover:bg-orange-50/80 hover:border-orange-300 border-slate-200 bg-white',
-    tag: 'ENGLISH',
   },
   prize_notification: {
     icon: <AlertTriangle className="w-4 h-4 text-purple-600" />,
     color: 'hover:bg-purple-50/80 hover:border-purple-300 border-slate-200 bg-white',
-    tag: 'ENGLISH',
   },
   legitimate: {
     icon: <Shield className="w-4 h-4 text-emerald-600" />,
     color: 'hover:bg-emerald-50/80 hover:border-emerald-300 border-slate-200 bg-white',
-    tag: 'ENGLISH',
   },
 }
 
 export default function DemoControls({
   onSelectCall,
+  onStartLiveMic,
   onToggleMic,
   onSelectMicDevice,
   isCallActive,
@@ -99,8 +89,11 @@ export default function DemoControls({
   selectedMicDevice,
   micDevices,
   availableCalls,
+  language = 'vi',
+  sttSupported = true,
 }: DemoControlsProps) {
   const [filterLang, setFilterLang] = useState<'all' | 'vi' | 'en'>('all')
+  const isVi = language === 'vi'
 
   const filteredCalls = availableCalls.filter((call) => {
     if (filterLang === 'vi') return call.id.startsWith('vi_')
@@ -121,28 +114,32 @@ export default function DemoControls({
               <SlidersHorizontal className="h-4 w-4 text-indigo-600" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-900">Bảng Điều Khiển Kịch Bản (Scenario Console)</h3>
-              <p className="text-xs text-slate-500">Khởi chạy kịch bản cuộc gọi mẫu hoặc kích hoạt Micro tương tác trực tiếp.</p>
+              <h3 className="text-sm font-bold text-slate-900">
+                {isVi ? 'Bảng Điều Khiển Kịch Bản Cuộc Gọi' : 'Call Scenario Console'}
+              </h3>
+              <p className="text-xs text-slate-500">
+                {isVi
+                  ? 'Chọn kịch bản mẫu để nghe mô phỏng, bật đối thoại 2 chiều hoặc nói trực tiếp qua Micro.'
+                  : 'Launch a sample scenario, enable 2-way conversation, or test live microphone STT.'}
+              </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
             {/* Language filter pills */}
-            <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-100 p-1 text-xs" role="group" aria-label="Lọc ngôn ngữ kịch bản">
+            <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-100 p-1 text-xs" role="group" aria-label={isVi ? 'Lọc ngôn ngữ kịch bản' : 'Filter scenario language'}>
               <button
                 onClick={() => setFilterLang('all')}
-                aria-label="Xem tất cả kịch bản"
                 className={`cursor-pointer px-2.5 py-1 rounded-lg transition font-semibold text-[11px] focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:outline-none ${
                   filterLang === 'all'
                     ? 'bg-indigo-600 text-white font-bold shadow-xs'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-white'
                 }`}
               >
-                Tất cả ({availableCalls.length})
+                {isVi ? `Tất cả (${availableCalls.length})` : `All (${availableCalls.length})`}
               </button>
               <button
                 onClick={() => setFilterLang('vi')}
-                aria-label="Xem kịch bản tiếng Việt"
                 className={`cursor-pointer px-2.5 py-1 rounded-lg transition font-semibold text-[11px] flex items-center gap-1.5 focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:outline-none ${
                   filterLang === 'vi'
                     ? 'bg-indigo-600 text-white font-bold shadow-xs'
@@ -150,11 +147,10 @@ export default function DemoControls({
                 }`}
               >
                 <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
-                Tiếng Việt ({viCount})
+                {isVi ? `Tiếng Việt (${viCount})` : `Vietnamese (${viCount})`}
               </button>
               <button
                 onClick={() => setFilterLang('en')}
-                aria-label="Xem kịch bản tiếng Anh"
                 className={`cursor-pointer px-2.5 py-1 rounded-lg transition font-semibold text-[11px] flex items-center gap-1.5 focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:outline-none ${
                   filterLang === 'en'
                     ? 'bg-indigo-600 text-white font-bold shadow-xs'
@@ -162,14 +158,16 @@ export default function DemoControls({
                 }`}
               >
                 <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />
-                English ({enCount})
+                {isVi ? `Tiếng Anh (${enCount})` : `English (${enCount})`}
               </button>
             </div>
 
             {isCallActive && (
               <div className="inline-flex items-center gap-2 rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1.5 shadow-xs">
                 <Radio className="h-3.5 w-3.5 animate-pulse text-emerald-600" />
-                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Đang Trong Cuộc Gọi</span>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
+                  {isVi ? 'Đang Trong Cuộc Gọi' : 'Call Active'}
+                </span>
               </div>
             )}
           </div>
@@ -183,11 +181,13 @@ export default function DemoControls({
             <div className="flex items-center gap-2">
               <Phone className="w-4 h-4 text-indigo-600" />
               <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-                {filterLang === 'vi' ? 'Kịch bản cuộc gọi Tiếng Việt' : filterLang === 'en' ? 'English Scam Scenarios' : 'Kịch bản mẫu kiểm thử'}
+                {isVi
+                  ? (filterLang === 'vi' ? 'Kịch bản cuộc gọi Tiếng Việt' : filterLang === 'en' ? 'Kịch bản mẫu Tiếng Anh' : 'Danh sách kịch bản kiểm thử')
+                  : (filterLang === 'vi' ? 'Vietnamese Call Scenarios' : filterLang === 'en' ? 'English Scam Scenarios' : 'Sample Call Scenarios')}
               </span>
             </div>
             <span className="text-[11px] text-slate-500 font-medium">
-              Nhấp vào một kịch bản để bắt đầu mô phỏng cuộc gọi
+              {isVi ? 'Nhấp vào một kịch bản để bắt đầu mô phỏng cuộc gọi' : 'Click any scenario to start simulated call'}
             </span>
           </div>
 
@@ -196,10 +196,10 @@ export default function DemoControls({
               const config = callIcons[call.id] || {
                 icon: <Play className="w-4 h-4 text-indigo-600" />,
                 color: 'hover:bg-indigo-50/80 hover:border-indigo-300 border-slate-200 bg-white',
-                tag: call.id.startsWith('vi_') ? 'VIETNAMESE' : 'ENGLISH',
               }
               const isLegit = call.id === 'legitimate' || call.id === 'vi_legitimate'
-              const isVi = call.id.startsWith('vi_')
+              const isCallVi = call.id.startsWith('vi_')
+              const displayDesc = localizeCallDescription(call.id, call.description, isVi)
 
               return (
                 <button
@@ -216,13 +216,15 @@ export default function DemoControls({
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center justify-between gap-1">
-                      <span className="block truncate text-slate-900 font-semibold">{call.description}</span>
-                      <span className={`text-[9px] px-1.5 py-0.5 rounded font-mono font-bold ${isVi ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-blue-50 text-blue-700 border border-blue-200'}`}>
-                        {isVi ? 'VI' : 'EN'}
+                      <span className="block truncate text-slate-900 font-semibold">{displayDesc}</span>
+                      <span className={`text-[9px] px-1.5 py-0.5 rounded font-mono font-bold ${isCallVi ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-blue-50 text-blue-700 border border-blue-200'}`}>
+                        {isCallVi ? 'VN' : 'EN'}
                       </span>
                     </span>
                     <span className="mt-0.5 block text-[10px] font-normal text-slate-500">
-                      {isLegit ? (isVi ? 'Cuộc gọi an toàn (Benign)' : 'Benign baseline') : (isVi ? 'Mô phỏng lừa đảo' : 'Risk pattern replay')}
+                      {isVi
+                        ? (isLegit ? 'Cuộc gọi an toàn (Hợp pháp)' : 'Mô phỏng kịch bản lừa đảo')
+                        : (isLegit ? 'Legitimate baseline' : 'Scam simulation replay')}
                     </span>
                   </span>
                 </button>
@@ -231,22 +233,24 @@ export default function DemoControls({
           </div>
         </div>
 
-        {/* Right: mic toggle */}
-        <div className="flex min-w-0 flex-col gap-3 rounded-2xl border border-slate-200 bg-slate-50/80 p-4 shadow-xs xl:w-[330px]">
+        {/* Right: Interactive 2-Way Dialog + Live Browser STT */}
+        <div className="flex min-w-0 flex-col gap-3 rounded-2xl border border-slate-200 bg-slate-50/80 p-4 shadow-xs xl:w-[350px]">
           <div className="flex items-center justify-between gap-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-800">Chế Độ Giọng Nói (Mic)</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-800">
+              {isVi ? 'Chế Độ Giọng Nói (STT)' : 'Voice & STT Mode'}
+            </span>
             <button
               onClick={onToggleMic}
               disabled={isCallActive}
-              aria-label={isMicActive ? "Tắt micro tương tác" : "Bật micro tương tác"}
+              aria-label={isMicActive ? 'Tắt đối thoại 2 chiều' : 'Bật đối thoại 2 chiều'}
               className={`
-                flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold
+                flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold
                 transition-all duration-200 border cursor-pointer focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:outline-none shadow-xs
                 ${isMicActive
-                  ? 'bg-rose-600 text-white border-rose-600 shadow-rose-500/20 shadow-sm'
+                  ? 'bg-indigo-600 text-white border-indigo-600 shadow-indigo-500/20 shadow-sm'
                   : isCallActive
                     ? 'opacity-40 cursor-not-allowed bg-slate-100 text-slate-400 border-slate-200'
-                    : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100 hover:text-slate-900 hover:border-slate-400'
+                    : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100 hover:text-slate-900'
                 }
               `}
             >
@@ -255,35 +259,57 @@ export default function DemoControls({
               ) : (
                 <MicOff className="w-3.5 h-3.5 text-slate-500" />
               )}
-              {isMicActive ? 'Mic: Đang Bật' : 'Live Mic: Tắt'}
+              {isVi
+                ? (isMicActive ? 'Đối thoại 2 chiều: Bật' : 'Đối thoại 2 chiều: Tắt')
+                : (isMicActive ? '2-Way Mic: ON' : '2-Way Mic: OFF')}
             </button>
           </div>
 
-          {!isCallActive && (
-            <>
-              <span className={`text-[11px] leading-relaxed ${isMicActive ? 'text-indigo-700 font-medium' : 'text-slate-500'}`}>
-                {isMicActive
-                  ? 'Micro đang bật: Bạn có thể đóng vai nạn nhân trả lời kẻ lừa đảo qua giọng nói.'
-                  : 'Chế độ kịch bản tự động: Backend tự động phát từng lượt thoại kèm âm thanh.'}
-              </span>
+          <span className={`text-[11px] leading-relaxed ${isMicActive ? 'text-indigo-700 font-medium' : 'text-slate-500'}`}>
+            {isVi
+              ? (isMicActive
+                  ? 'Khi bật: Sau mỗi câu của kẻ lừa đảo, Micro trình duyệt tự động thu âm & nhận diện Tiếng Việt (hoặc bạn gõ phản hồi), AI sẽ đối đáp trực tiếp!'
+                  : 'Chế độ tự động: Hệ thống tự phát các lượt thoại mẫu. Bạn vẫn có thể bấm nút Nói / Nhắn tin trả lời bất kỳ lúc nào.')
+              : (isMicActive
+                  ? 'Active: Browser STT listens after each caller line so you can talk back in real time.'
+                  : 'Auto playback: Replays scenario lines automatically. You can still speak or reply anytime.')}
+          </span>
 
-              <select
-                value={selectedMicDevice}
-                onChange={(e) => onSelectMicDevice(e.target.value)}
-                className="px-3 py-2 text-xs bg-white text-slate-800 border border-slate-300 rounded-lg min-w-[260px] shadow-xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
-                disabled={isCallActive || micDevices.length === 0}
-              >
-                {micDevices.length === 0 ? (
-                  <option value="">Không tìm thấy thiết bị thu âm</option>
-                ) : (
-                  micDevices.map((device) => (
-                    <option key={device.value} value={device.value}>
-                      {device.label}
-                    </option>
-                  ))
-                )}
-              </select>
-            </>
+          {/* Dedicated Live Mic STT Monitoring Button */}
+          <button
+            onClick={onStartLiveMic}
+            disabled={isCallActive}
+            className={`w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold border transition-all shadow-xs cursor-pointer ${
+              isCallActive
+                ? 'opacity-40 cursor-not-allowed bg-slate-100 text-slate-400 border-slate-200'
+                : 'bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700 shadow-emerald-600/20'
+            }`}
+          >
+            <AudioLines className="w-4 h-4" />
+            {isVi ? 'Nói Trực Tiếp Qua Micro (STT Tiếng Việt)' : 'Start Live Microphone Detection (STT)'}
+          </button>
+
+          {!sttSupported && (
+            <span className="text-[10px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
+              {isVi
+                ? 'Trình duyệt hiện tại chưa bật Web Speech STT (khuyên dùng Chrome/Edge) — vẫn hỗ trợ nhập phản hồi văn bản 2 chiều.'
+                : 'Browser SpeechRecognition unsupported (use Chrome/Edge) — text dialog still works.'}
+            </span>
+          )}
+
+          {micDevices.length > 0 && !isCallActive && (
+            <select
+              value={selectedMicDevice}
+              onChange={(e) => onSelectMicDevice(e.target.value)}
+              className="px-3 py-1.5 text-[11px] bg-white text-slate-700 border border-slate-300 rounded-lg w-full shadow-xs focus:border-indigo-500 focus:outline-none cursor-pointer"
+              disabled={isCallActive}
+            >
+              {micDevices.map((device) => (
+                <option key={device.value} value={device.value}>
+                  {device.label}
+                </option>
+              ))}
+            </select>
           )}
         </div>
       </div>

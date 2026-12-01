@@ -312,9 +312,9 @@ export default function FeatureBreakdown({ features }: FeatureBreakdownProps) {
 
       {/* Footer telemetry */}
       {totalActive > 0 && (
-        <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-[10px] text-slate-400 font-mono">
+        <div className="mt-4 pt-3 border-t border-slate-200 flex items-center justify-between text-[10px] text-slate-500 font-mono">
           <span>Trích xuất: 18 Vector Ngữ Nghĩa</span>
-          <span className="text-indigo-300 font-semibold">Tối Ưu Cho Tiếng Việt (Edge-Ready)</span>
+          <span className="text-indigo-700 font-bold">Tối Ưu Cho Tiếng Việt (Thiết Bị Biên)</span>
         </div>
       )}
     </div>

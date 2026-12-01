@@ -80,7 +80,7 @@ export default function PrivacyDashboard({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <p className="text-xs text-indigo-600 font-mono tracking-[3px] uppercase font-bold mb-1">
-            Báo Cáo Minh Bạch Quyền Riêng Tư (Privacy Report)
+            Báo Cáo Minh Bạch Quyền Riêng Tư
           </p>
           <h2 className="text-2xl font-extrabold text-slate-900 font-mono tracking-tight sm:text-3xl">
             VIETSCAM-LITE Biết Gì Về Dữ Liệu Của Bạn?

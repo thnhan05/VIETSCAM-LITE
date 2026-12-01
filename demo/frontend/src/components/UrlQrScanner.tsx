@@ -38,7 +38,7 @@ const PRESET_URLS = [
   },
 ]
 
-export default function UrlQrScanner() {
+export default function UrlQrScanner({ language = 'vi' }: { language?: 'en' | 'vi' }) {
   const [activeMode, setActiveMode] = useState<'url' | 'qr'>('url')
   const [inputVal, setInputVal] = useState('')
   const [isLoading, setIsLoading] = useState(false)
@@ -51,7 +51,7 @@ export default function UrlQrScanner() {
     setError(null)
 
     const endpoint = activeMode === 'url' ? '/api/v1/url-scan' : '/api/v1/qr-scan'
-    const body = activeMode === 'url' ? { url: target } : { payload: target }
+    const body = activeMode === 'url' ? { url: target, lang: language } : { payload: target, lang: language }
 
     try {
       const resp = await fetch(endpoint, {

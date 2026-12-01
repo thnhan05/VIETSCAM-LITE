@@ -178,7 +178,7 @@ export default function PrivacyDemo({ sentences, gradientVectors, isCallActive }
             <Lock className="w-6 h-6 text-indigo-600" />
           </div>
           <div className="flex-1">
-            <h2 className="text-lg font-bold text-slate-900 mb-1">Kiến Trúc Bảo Mật Quyền Riêng Tư Tuyệt Đối (Privacy-First)</h2>
+            <h2 className="text-lg font-bold text-slate-900 mb-1">Kiến Trúc Bảo Mật Quyền Riêng Tư Tuyệt Đối</h2>
             <p className="text-sm text-slate-600 leading-relaxed max-w-2xl">
               Hệ thống xử lý toàn bộ âm thanh, bóc tách đặc trưng ngôn ngữ và chấm điểm trực tiếp trên thiết bị (Edge Device). Máy chủ trung tâm chỉ nhận các gradient cập nhật đã được áp dụng bảo mật vi phân (Differential Privacy) — một dạng nhiễu toán học không thể đảo ngược để tái dựng cuộc gọi hay dữ liệu người dùng.
             </p>
@@ -227,7 +227,7 @@ export default function PrivacyDemo({ sentences, gradientVectors, isCallActive }
               <Smartphone className="w-4 h-4 text-indigo-600" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-indigo-950">Thiết Bị Của Bạn (Điện Thoại / Edge)</h3>
+              <h3 className="text-sm font-bold text-indigo-950">Thiết Bị Của Bạn (Điện Thoại / Thiết Bị Biên)</h3>
               <p className="text-[10px] text-indigo-700 uppercase font-bold tracking-wider">Mọi dữ liệu nhạy cảm lưu tại đây</p>
             </div>
             <Eye className="w-4 h-4 text-indigo-600 ml-auto" />
@@ -337,7 +337,7 @@ export default function PrivacyDemo({ sentences, gradientVectors, isCallActive }
               <Server className="w-4 h-4 text-slate-600" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-800">Máy Chủ Trung Tâm (Hub Server)</h3>
+              <h3 className="text-sm font-bold text-slate-800">Máy Chủ Trung Tâm (Học Liên Kết)</h3>
               <p className="text-[10px] text-slate-500 uppercase font-bold tracking-wider">Chỉ nhận gradient kèm nhiễu</p>
             </div>
             <EyeOff className="w-4 h-4 text-slate-500 ml-auto" />
@@ -360,7 +360,7 @@ export default function PrivacyDemo({ sentences, gradientVectors, isCallActive }
                         Bản Cập Nhật Gradient #{i + 1}
                       </p>
                       <span className="text-[9px] px-2 py-0.5 bg-slate-200/80 text-slate-700 rounded-full font-bold">
-                        DP-SGD (Federated)
+                        Học Liên Kết Vi Phân
                       </span>
                     </div>
                     <div className="font-mono text-[10px] text-slate-600 leading-relaxed break-all">
@@ -379,13 +379,13 @@ export default function PrivacyDemo({ sentences, gradientVectors, isCallActive }
                       <div className="flex items-center gap-1.5">
                         <Lock className="w-2.5 h-2.5 text-slate-500" />
                         <p className="text-[9px] text-slate-600 font-semibold">
-                          sigma={entry.sigma.toFixed(1)}
+                          độ nhiễu σ={entry.sigma.toFixed(1)}
                         </p>
                       </div>
                       <div className="flex items-center gap-1.5">
                         <ShieldCheck className="w-2.5 h-2.5 text-emerald-600" />
                         <p className="text-[9px] text-slate-600 font-semibold">
-                          epsilon={entry.epsilon.toFixed(1)}
+                          ngân sách ε={entry.epsilon.toFixed(1)}
                         </p>
                       </div>
                     </div>

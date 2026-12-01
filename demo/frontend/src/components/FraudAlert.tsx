@@ -113,7 +113,7 @@ export default function FraudAlert({
             {reasons.slice(0, 4).map((reason, i) => (
               <div key={i} className="flex items-center gap-2 text-[11px] text-white/90">
                 <div className="w-1 h-1 rounded-full bg-white/60 flex-shrink-0" />
-                <span className="capitalize">{reason}</span>
+                <span>{reason}</span>
               </div>
             ))}
           </div>
@@ -137,8 +137,8 @@ export default function FraudAlert({
         </div>
 
         {/* VIETSCAM-LITE branding */}
-        <p className="text-[8px] text-white/50 mt-4 tracking-widest uppercase font-mono font-semibold">
-          Protected by VIETSCAM-LITE Edge
+        <p className="text-[8px] text-white/60 mt-4 tracking-widest uppercase font-mono font-semibold">
+          {isVi ? 'Bảo vệ bởi VIETSCAM-LITE Cận Biên' : 'Protected by VIETSCAM-LITE Edge'}
         </p>
       </div>
     </div>

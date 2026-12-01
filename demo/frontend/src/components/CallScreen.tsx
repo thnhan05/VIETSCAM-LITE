@@ -37,9 +37,13 @@ function formatDuration(seconds: number): string {
   return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`
 }
 
-function getCurrentTime(): string {
+function getCurrentTime(language: 'en' | 'vi' = 'vi'): string {
   const now = new Date()
-  return now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true })
+  return now.toLocaleTimeString(language === 'vi' ? 'vi-VN' : 'en-US', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: language !== 'vi',
+  })
 }
 
 export default function CallScreen({
@@ -92,7 +96,7 @@ export default function CallScreen({
 
       {/* Status bar */}
       <div className="relative z-30 flex items-center justify-between px-7 pt-4 pb-1 text-[11px] text-slate-800">
-        <span className="min-w-[52px] font-bold tracking-wide font-mono text-slate-800">{getCurrentTime()}</span>
+        <span className="min-w-[52px] font-bold tracking-wide font-mono text-slate-800">{getCurrentTime(language)}</span>
         <div className="w-[126px]" />
         <div className="flex min-w-[56px] items-center justify-end gap-1.5 text-slate-700">
           <Signal className="h-3 w-3" />
@@ -197,11 +201,11 @@ export default function CallScreen({
                 ))}
               </div>
               <span className="text-[8px] font-mono tracking-widest uppercase text-slate-400 font-semibold">
-                {language === 'vi' ? 'AUDIO SPECTRUM • GIỌNG NÓI TRỰC TIẾP' : 'AUDIO STREAM ACTIVE'}
+                {language === 'vi' ? 'PHỔ ÂM THANH • GIỌNG NÓI TRỰC TIẾP' : 'AUDIO STREAM ACTIVE'}
               </span>
             </div>
 
-            {callerName === 'Live Microphone' && (
+            {(callerName === 'Live Microphone' || callerName === 'Micro Trực Tiếp' || callerName === 'Micro Trên Thiết Bị') && (
               <div className="mt-2.5 px-3 py-1.5 rounded-lg bg-indigo-50 border border-indigo-200 flex items-center justify-center gap-1.5 shadow-xs">
                 <Mic className="w-3.5 h-3.5 text-indigo-600 animate-pulse" />
                 <p className="text-[10px] text-indigo-900 text-center font-bold tracking-wide">

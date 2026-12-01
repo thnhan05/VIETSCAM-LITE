@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { AlertTriangle, CheckCircle, ShieldAlert, Cpu, Globe, ArrowRight, Zap, RefreshCw, FileText } from 'lucide-react'
+import { localizeScamCategory, localizeTacticName } from '../utils/i18n'
 
 interface DetectionResult {
   is_scam: boolean
@@ -17,32 +18,33 @@ interface DetectionResult {
 
 const PRESET_EXAMPLES = [
   {
-    label: '🇻🇳 Bộ Công An (Police Scam)',
+    label: '🇻🇳 Giả danh Bộ Công An',
     text: 'Chào anh, tôi là Thượng úy Nguyễn Văn Hùng từ Cơ quan Cảnh sát Điều tra Bộ Công an. Số tài khoản và CCCD của anh đang liên quan trực tiếp đến đường dây rửa tiền và buôn ma túy. Yêu cầu chuyển ngay toàn bộ tiền tiết kiệm vào tài khoản thanh tra để tạm giữ phục vụ điều tra.',
   },
   {
-    label: '🇻🇳 Vietcombank OTP (Credential Theft)',
+    label: '🇻🇳 Giả danh Vietcombank đòi OTP',
     text: 'Ngân hàng Vietcombank kính báo: Tài khoản của quý khách bị nghi ngờ đăng nhập trái phép. Vui lòng đọc ngay mã Smart OTP 6 số để nhân viên hủy lệnh giao dịch gian lận 50 triệu đồng.',
   },
   {
-    label: '🌐 VI-EN Code-Switching',
+    label: '🌐 Pha trộn Anh–Việt (Code-Switching)',
     text: 'Tài khoản bank của anh đã bị lock do security violation, vui lòng click link verify account ngay lập tức để unlock.',
   },
   {
-    label: '🇺🇸 IRS Arrest Threat',
+    label: '🇺🇸 Giả danh Sở Thuế IRS đe dọa',
     text: 'This is Officer Michael Davis from the Internal Revenue Service. A federal arrest warrant has been issued in your name. You must wire $4,500 immediately to the federal clearance account.',
   },
   {
-    label: '✅ Benign Legitimate Message',
+    label: '✅ Tin nhắn tiền điện hợp pháp',
     text: 'Điện lực Hà Nội trân trọng thông báo tiền điện tháng 10 của quý khách là 645.000đ, hạn thanh toán từ ngày 15 đến ngày 20 qua ứng dụng ngân hàng.',
   },
 ]
 
-export default function MultilingualTextScanner() {
+export default function MultilingualTextScanner({ language = 'vi' }: { language?: 'en' | 'vi' }) {
   const [inputText, setInputText] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [result, setResult] = useState<DetectionResult | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const isVi = language === 'vi'
 
   const handleScan = async (textToScan: string = inputText) => {
     if (!textToScan.trim()) return
@@ -52,13 +54,13 @@ export default function MultilingualTextScanner() {
       const resp = await fetch('/api/v1/detect', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: textToScan }),
+        body: JSON.stringify({ text: textToScan, metadata: { ui_language: language } }),
       })
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`)
       const data: DetectionResult = await resp.json()
       setResult(data)
     } catch (err: any) {
-      setError(err?.message || 'Không thể kết nối đến backend nhận diện.')
+      setError(err?.message || (isVi ? 'Không thể kết nối đến máy chủ nhận diện.' : 'Failed to connect to detection backend'))
     } finally {
       setIsLoading(false)
     }
@@ -220,8 +222,8 @@ export default function MultilingualTextScanner() {
                 </div>
                 <div className="flex flex-wrap gap-1">
                   {result.scam_categories.map(cat => (
-                    <span key={cat} className="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-800 text-[11px] font-medium capitalize shadow-xs">
-                      {cat.replace(/_/g, ' ')}
+                    <span key={cat} className="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-800 text-[11px] font-medium shadow-xs">
+                      {localizeScamCategory(cat, isVi)}
                     </span>
                   ))}
                 </div>
@@ -240,7 +242,7 @@ export default function MultilingualTextScanner() {
                       key={pat}
                       className="px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 text-xs font-mono font-bold shadow-xs"
                     >
-                      ⚠️ {pat.toUpperCase()}
+                      ⚠️ {localizeTacticName(pat, isVi)}
                     </span>
                   ))}
                 </div>

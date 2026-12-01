@@ -131,11 +131,12 @@ class ScamDetectionEngine:
         is_scam = risk_level in ("HIGH", "CRITICAL")
 
         # 6. Evidence Snippets
-        evidence = self._extract_evidence(norm_text, tactics, handcrafted)
+        ui_lang = str(meta.get("ui_language") or primary_lang).lower()
+        evidence = self._extract_evidence(norm_text, tactics, handcrafted, ui_lang=ui_lang)
 
         # 7. Explanation & Safety Recommendations
         explanation, recommendations = self.explainer.explain(
-            language=primary_lang,
+            language=ui_lang if ui_lang in ("vi", "en", "zh") else primary_lang,
             tactics=tactics,
             categories=categories,
             evidence_snippets=evidence,
@@ -185,26 +186,54 @@ class ScamDetectionEngine:
         return "SAFE"
 
     def _extract_evidence(
-        self, text: str, tactics: list[str], feats: dict[str, float]
+        self, text: str, tactics: list[str], feats: dict[str, float], ui_lang: str = "vi"
     ) -> List[str]:
         """Extract explicit evidence phrases for explainability."""
         evidence: list[str] = []
-        lower = text.lower()
+        is_en = ui_lang == "en"
 
         if "AUTHORITY_IMPERSONATION" in tactics or feats.get("impersonation_count", 0) > 0:
-            evidence.append("Sử dụng danh nghĩa cơ quan công an / tổ chức chính thức" if feats.get("impersonation_count", 0) > 0 else "Claims official authority")
+            evidence.append(
+                "Claims official government, police, or banking authority"
+                if is_en
+                else "Sử dụng danh nghĩa cơ quan công an / ngân hàng / tổ chức chính thức"
+            )
         if "CREDENTIAL_HARVESTING" in tactics:
-            evidence.append("Yêu cầu cung cấp mã xác thực OTP / mật khẩu / số định danh")
+            evidence.append(
+                "Requests sensitive verification codes (OTP), password, or ID number"
+                if is_en
+                else "Yêu cầu cung cấp mã xác thực OTP / mật khẩu / số định danh"
+            )
         if "FINANCIAL_MANIPULATION" in tactics or feats.get("financial_count", 0) > 0:
-            evidence.append("Thúc ép chuyển tiền hoặc mở tài khoản xác minh")
+            evidence.append(
+                "Solicits immediate money transfer or verification deposit"
+                if is_en
+                else "Thúc ép chuyển tiền hoặc nộp tiền vào tài khoản xác minh"
+            )
         if "URGENCY" in tactics or feats.get("urgency_count", 0) > 0:
-            evidence.append("Tạo áp lực thời gian gấp rút để ép buộc thao tác")
+            evidence.append(
+                "Creates artificial time pressure to force compliance"
+                if is_en
+                else "Tạo áp lực thời gian gấp rút để ép buộc thao tác"
+            )
         if "THREAT" in tactics or feats.get("has_threat", 0) > 0:
-            evidence.append("Đe dọa bắt giữ, phong tỏa tài khoản hoặc xử lý hình sự")
+            evidence.append(
+                "Uses threats of arrest, account freeze, or criminal prosecution"
+                if is_en
+                else "Đe dọa bắt giữ, phong tỏa tài khoản hoặc xử lý hình sự"
+            )
         if feats.get("has_url", 0) > 0 or feats.get("has_shortened_url", 0) > 0:
-            evidence.append("Đính kèm liên kết ngoài khả nghi")
+            evidence.append(
+                "Includes suspicious external or shortened web link"
+                if is_en
+                else "Đính kèm liên kết ngoài hoặc link rút gọn khả nghi"
+            )
 
-        return evidence or ["Không phát hiện dấu hiệu đe dọa hoặc ép buộc rõ ràng"]
+        return evidence or [
+            "No overt threats or coercive patterns detected"
+            if is_en
+            else "Không phát hiện dấu hiệu đe dọa hoặc ép buộc rõ ràng"
+        ]
 
     def _empty_result(self) -> Dict[str, Any]:
         """Output for empty input."""

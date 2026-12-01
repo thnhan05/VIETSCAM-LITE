@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from 'react'
-import { Shield, Radio, Lock, Activity, Cpu, Gauge, Server, Zap, Send, Loader2, FileText, Globe } from 'lucide-react'
+import { Shield, Radio, Lock, Activity, Cpu, Gauge, Server, Zap, Send, Loader2, FileText, Globe, Mic, MicOff, MessageCircle } from 'lucide-react'
 import PhoneSimulator from './components/PhoneSimulator'
 import CallScreen from './components/CallScreen'
 import TranscriptPanel from './components/TranscriptPanel'
@@ -10,9 +10,16 @@ import PrivacyDemo from './components/PrivacyDemo'
 import CallHistory from './components/CallHistory'
 import type { CallHistoryEntry } from './components/CallHistory'
 import { useWebSocket } from './hooks/useWebSocket'
+import { useSpeechRecognition } from './hooks/useSpeechRecognition'
 import PrivacyDashboard from './components/PrivacyDashboard'
 import MultilingualTextScanner from './components/MultilingualTextScanner'
 import UrlQrScanner from './components/UrlQrScanner'
+import {
+  localizeCallDescription,
+  localizeCallerName,
+  localizeFeatureName,
+  localizeTacticName,
+} from './utils/i18n'
 
 // -------- Sample call scripts --------
 interface ScriptLine {
@@ -254,6 +261,8 @@ export default function App() {
   const [customResult, setCustomResult] = useState<CustomScoreResult | null>(null)
   const [customError, setCustomError] = useState<string | null>(null)
   const [isScoringCustom, setIsScoringCustom] = useState(false)
+  const [userReplyDraft, setUserReplyDraft] = useState('')
+  const [waitingForUserReply, setWaitingForUserReply] = useState(false)
 
   // Language awareness & scam tactic state (Mặc định Tiếng Việt cho người dùng Việt)
   const [languagePref, setLanguagePref] = useState<'auto' | 'en' | 'vi'>('vi')
@@ -344,9 +353,10 @@ export default function App() {
   const wsUrl = currentCallId
     ? (() => {
         const params = new URLSearchParams()
-        if (isMicActive) {
+        if (isMicActive && currentCallId !== 'live_mic') {
           params.set('interactive', '1')
         }
+        params.set('lang', activeLanguage)
         if (selectedInputDevice) {
           params.set('input_device', selectedInputDevice)
         }
@@ -366,10 +376,25 @@ export default function App() {
         return
       }
 
+      if (data.type === 'status') {
+        setSentences(prev => [
+          ...prev,
+          {
+            text: `[${isVi ? 'Hệ Thống' : 'System'}] ${data.message}`,
+            score: 0,
+            index: prev.length,
+          },
+        ])
+        return
+      }
+
       if (data.type === 'sentence') {
         backendDeliveredRef.current = true
         const speaker = data.speaker === 'you' ? (isVi ? 'Nạn Nhân' : 'You') : (isVi ? 'Kẻ Lừa Đảo' : 'Scammer')
         const isUser = data.speaker === 'you'
+        if (!isUser) {
+          setWaitingForUserReply(false)
+        }
         const displayScore = isUser
           ? (data.raw_score ?? 0)
           : (data.ema_score ?? data.raw_score ?? 0)
@@ -402,7 +427,7 @@ export default function App() {
 
         // In scripted call mode, play the caller sentence aloud.
         if (data.speaker !== 'you' && currentCallId !== 'live_mic') {
-          speakCallerLine(data.text, data.language || (currentCallId?.startsWith('vi_') ? 'vi' : 'en'))
+          speakCallerLine(data.text, data.language || (currentCallId?.startsWith('vi_') ? 'vi' : activeLanguage))
         }
         return
       }
@@ -424,12 +449,13 @@ export default function App() {
       }
 
       if (data.type === 'waiting_for_reply') {
+        setWaitingForUserReply(true)
         setSentences(prev => [
           ...prev,
           {
             text: isVi
-              ? `[Hệ Thống] Đến lượt bạn: hãy nói vào micro (thời gian ${data.timeout_seconds ?? 15}s)`
-              : `[System] Your turn: speak now (window ${data.timeout_seconds ?? 15}s)`,
+              ? `[Hệ Thống] Đến lượt bạn trả lời: bấm Micro để nói Tiếng Việt hoặc nhập câu trả lời bên dưới (chờ ${data.timeout_seconds ?? 15}s)`
+              : `[System] Your turn: speak via Mic or type a reply below (window ${data.timeout_seconds ?? 15}s)`,
             score: 0,
             index: prev.length,
           },
@@ -438,11 +464,12 @@ export default function App() {
       }
 
       if (data.type === 'user_timeout') {
+        setWaitingForUserReply(false)
         setSentences(prev => [
           ...prev,
           {
             text: isVi
-              ? '[Hệ Thống] Không phát hiện phản hồi, tiếp tục kịch bản.'
+              ? '[Hệ Thống] Chưa có phản hồi mới, kịch bản tiếp tục.'
               : '[System] No reply detected, continuing call flow.',
             score: 0,
             index: prev.length,
@@ -455,7 +482,7 @@ export default function App() {
         setSentences(prev => [
           ...prev,
           {
-            text: `[System] ${data.message}`,
+            text: `[${isVi ? 'Hệ Thống' : 'System'}] ${data.message}`,
             score: 0,
             index: prev.length,
           },
@@ -467,6 +494,7 @@ export default function App() {
         setIsCallActive(false)
         setCurrentCallId(null)
         setFraudSignalReceived(false)
+        setWaitingForUserReply(false)
         if (durationRef.current) {
           clearInterval(durationRef.current)
           durationRef.current = null
@@ -480,7 +508,7 @@ export default function App() {
         setSentences(prev => [
           ...prev,
           {
-            text: `[System] ${data.message}`,
+            text: `[${isVi ? 'Hệ Thống' : 'System'}] ${data.message}`,
             score: 0,
             index: prev.length,
           },
@@ -491,12 +519,83 @@ export default function App() {
     onClose: () => {
       console.log('WebSocket disconnected')
       setIsBackendDriven(false)
+      setWaitingForUserReply(false)
     },
     autoConnect: false,
   })
 
+  const sttLang =
+    currentCallId === 'live_mic'
+      ? (isVi ? 'vi-VN' : 'en-US')
+      : (currentCallId?.startsWith('vi_') || isVi ? 'vi-VN' : 'en-US')
+
+  const handleSttFinalTranscript = useCallback(
+    (spokenText: string) => {
+      const clean = spokenText.trim()
+      if (!clean || !isCallActive) return
+      setWaitingForUserReply(false)
+      send({
+        action: currentCallId === 'live_mic' ? 'live_transcript' : 'user_speech',
+        text: clean,
+        language: sttLang.startsWith('vi') ? 'vi' : 'en',
+      })
+    },
+    [currentCallId, isCallActive, send, sttLang]
+  )
+
+  const {
+    isSupported: isSttSupported,
+    isListening: isSttListening,
+    interimTranscript,
+    errorMessage: sttError,
+    startListening: startSttListening,
+    stopListening: stopSttListening,
+  } = useSpeechRecognition({
+    lang: sttLang,
+    continuous: currentCallId === 'live_mic',
+    onFinalTranscript: handleSttFinalTranscript,
+  })
+
+  const handleToggleBrowserStt = useCallback(() => {
+    if (isSttListening) {
+      stopSttListening()
+      return
+    }
+    // Pause caller TTS playback when user speaks to prevent audio echo
+    stopAllAudio()
+    startSttListening(sttLang)
+  }, [isSttListening, startSttListening, stopAllAudio, stopSttListening, sttLang])
+
+  const sendUserReplyText = useCallback(
+    (textToSend?: string) => {
+      const clean = (textToSend ?? userReplyDraft).trim()
+      if (!clean || !isCallActive) return
+      stopAllAudio()
+      setWaitingForUserReply(false)
+      send({
+        action: currentCallId === 'live_mic' ? 'live_transcript' : 'user_speech',
+        text: clean,
+        language: isVi ? 'vi' : 'en',
+      })
+      if (!textToSend) {
+        setUserReplyDraft('')
+      }
+    },
+    [currentCallId, isCallActive, isVi, send, stopAllAudio, userReplyDraft]
+  )
+
+  // Auto-stop STT when call ends
+  useEffect(() => {
+    if (!isCallActive && isSttListening) {
+      stopSttListening()
+    }
+  }, [isCallActive, isSttListening, stopSttListening])
+
   const startCall = useCallback((callId: string) => {
-    const knownCall = availableCalls.some(call => call.id === callId) || Boolean(SAMPLE_CALLS[callId])
+    const knownCall =
+      callId === 'live_mic' ||
+      availableCalls.some(call => call.id === callId) ||
+      Boolean(SAMPLE_CALLS[callId])
     if (!knownCall) return
 
     // Reset state
@@ -504,8 +603,12 @@ export default function App() {
     setCurrentScore(0)
     setEmaScore(0)
     setFeatures({})
+    setDetectedTactics([])
+    setCallCategory(null)
     setAlertDismissed(false)
     setFraudSignalReceived(false)
+    setWaitingForUserReply(false)
+    setUserReplyDraft('')
     setCallDuration(0)
     setCurrentCallId(callId)
     setIsCallActive(true)
@@ -522,6 +625,12 @@ export default function App() {
       setCallDuration(prev => prev + 1)
     }, 1000)
   }, [availableCalls])
+
+  const startLiveMicSession = useCallback(() => {
+    startCall('live_mic')
+    stopAllAudio()
+    startSttListening(isVi ? 'vi-VN' : 'en-US')
+  }, [isVi, startCall, startSttListening, stopAllAudio])
 
   useEffect(() => {
     const apiBase = import.meta.env.DEV ? 'http://localhost:8000' : ''
@@ -623,8 +732,10 @@ export default function App() {
   // Record a completed call into history
   const recordCallHistory = useCallback((outcome: 'Blocked' | 'Dismissed' | 'Completed') => {
     if (!currentCallId) return
-    const call = SAMPLE_CALLS[currentCallId]
-    if (!call) return
+    const rawDesc =
+      availableCalls.find(c => c.id === currentCallId)?.description ??
+      SAMPLE_CALLS[currentCallId]?.description ??
+      (currentCallId === 'live_mic' ? 'Nhận diện giọng nói trực tiếp (Micro STT)' : currentCallId)
 
     // Gather top features from all sentences seen so far
     const featureCounts: Record<string, number> = {}
@@ -645,7 +756,7 @@ export default function App() {
     const entry: CallHistoryEntry = {
       id: `${currentCallId}_${Date.now()}`,
       callType: currentCallId,
-      callLabel: call.description,
+      callLabel: localizeCallDescription(currentCallId, rawDesc, isVi),
       duration: callDuration,
       peakScore,
       finalScore: emaScore,
@@ -655,19 +766,21 @@ export default function App() {
       topFeatures,
     }
     setCallHistory(prev => [entry, ...prev])
-  }, [currentCallId, callDuration, emaScore, sentences, privacySentences])
+  }, [availableCalls, currentCallId, callDuration, emaScore, isVi, sentences, privacySentences])
 
   const endCall = useCallback(() => {
     recordCallHistory('Completed')
     setIsCallActive(false)
     setCurrentCallId(null)
+    setWaitingForUserReply(false)
     if (durationRef.current) {
       clearInterval(durationRef.current)
       durationRef.current = null
     }
+    stopSttListening()
     stopAllAudio()
     disconnect()
-  }, [disconnect, recordCallHistory, stopAllAudio])
+  }, [disconnect, recordCallHistory, stopAllAudio, stopSttListening])
 
   const blockCaller = useCallback(() => {
     send({ action: 'block' })
@@ -748,14 +861,15 @@ export default function App() {
   const currentCallInfo = currentCallId
     ? availableCalls.find(call => call.id === currentCallId)
     : undefined
-  const callerName = currentCallId === 'live_mic'
-    ? 'Live Microphone'
-    : currentCallInfo?.caller_name ?? (currentCallId ? SAMPLE_CALLS[currentCallId]?.description : 'No Active Call')
+  const rawCallerName = currentCallId === 'live_mic'
+    ? (isVi ? 'Micro Trực Tiếp' : 'Live Microphone')
+    : currentCallInfo?.caller_name ?? (currentCallId ? SAMPLE_CALLS[currentCallId]?.description : (isVi ? 'Chưa Có Cuộc Gọi' : 'No Active Call'))
+  const callerName = localizeCallerName(rawCallerName, isVi)
   const callerNumber = currentCallId === 'live_mic'
-    ? 'On-device audio stream'
+    ? (isVi ? 'Luồng âm thanh trực tiếp tại máy' : 'On-device audio stream')
     : currentCallInfo?.caller ?? ''
   const modelStats = [
-    { label: isVi ? 'Độ chính xác' : 'Precision', value: '100%', detail: isVi ? '0 báo động giả (65/65 benign)' : '0 false positives', icon: <Gauge className="h-4 w-4 text-emerald-600" /> },
+    { label: isVi ? 'Độ chính xác' : 'Precision', value: '100%', detail: isVi ? '0 báo động giả (65/65 cuộc sạch)' : '0 false positives', icon: <Gauge className="h-4 w-4 text-emerald-600" /> },
     {
       label: isVi ? 'Độ trễ suy luận' : 'Inference Latency',
       value: liveInferenceMs != null
@@ -764,8 +878,8 @@ export default function App() {
       detail: isVi ? 'P95: 8.94 ms (thời gian thực)' : 'P95: 8.94 ms',
       icon: <Zap className="h-4 w-4 text-amber-500" />,
     },
-    { label: isVi ? 'Dung lượng mô hình' : 'Model Size', value: '0.40 MB', detail: isVi ? 'RAM tăng: 0.113 MB' : 'RAM delta: 0.113 MB', icon: <Cpu className="h-4 w-4 text-indigo-600" /> },
-    { label: isVi ? 'Bảo mật dữ liệu' : 'Privacy Mode', value: '100% Cận Biên', detail: isVi ? 'LDP (eps=1.0) không tải âm thanh' : 'Zero cloud audio upload', icon: <Shield className="h-4 w-4 text-blue-600" /> },
+    { label: isVi ? 'Dung lượng mô hình' : 'Model Size', value: '0.40 MB', detail: isVi ? 'RAM sử dụng: +0.113 MB' : 'RAM delta: 0.113 MB', icon: <Cpu className="h-4 w-4 text-indigo-600" /> },
+    { label: isVi ? 'Bảo mật dữ liệu' : 'Privacy Mode', value: isVi ? '100% Cận Biên' : '100% On-Device', detail: isVi ? 'Bảo mật vi phân cục bộ (ε=1.0)' : 'Zero cloud audio upload', icon: <Shield className="h-4 w-4 text-blue-600" /> },
   ]
 
   const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
@@ -800,7 +914,7 @@ export default function App() {
                   </span>
                   <span className="inline-flex items-center gap-1 text-[11px] px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 font-mono font-bold whitespace-nowrap shadow-xs">
                     <Cpu className="w-3 h-3 text-indigo-600" />
-                    Edge AI
+                    {isVi ? 'AI Cận Biên' : 'Edge AI'}
                   </span>
                 </div>
                 <p className="text-[10px] text-slate-500 font-medium tracking-wider uppercase font-mono truncate hidden sm:block">
@@ -816,7 +930,7 @@ export default function App() {
                 <Activity className={`w-3.5 h-3.5 ${isConnected ? 'text-emerald-600 animate-pulse' : 'text-slate-400'}`} />
                 <span className={isConnected ? 'text-emerald-700' : 'text-slate-600'}>
                   {isConnected
-                    ? (isVi ? 'Máy Chủ: Trực Tiếp (Live)' : 'Live Backend')
+                    ? (isVi ? 'Máy Chủ: Trực Tiếp' : 'Live Backend')
                     : isBackendDriven
                     ? (isVi ? 'Đang Kết Nối Lại...' : 'Reconnecting...')
                     : (isVi ? 'Mô Phỏng Cục Bộ' : 'Local Demo')}
@@ -938,6 +1052,7 @@ export default function App() {
             {/* Demo Controls */}
             <DemoControls
               onSelectCall={startCall}
+              onStartLiveMic={startLiveMicSession}
               onToggleMic={() => setIsMicActive(!isMicActive)}
               onSelectMicDevice={setSelectedInputDevice}
               isCallActive={isCallActive}
@@ -945,6 +1060,8 @@ export default function App() {
               selectedMicDevice={selectedInputDevice}
               micDevices={audioDevices.map(d => ({ value: String(d.index), label: `${d.index}: ${d.name}` }))}
               availableCalls={availableCalls}
+              language={activeLanguage}
+              sttSupported={isSttSupported}
             />
 
             <section className="glass-card overflow-hidden p-0 border border-slate-200 bg-white shadow-xs">
@@ -1058,7 +1175,7 @@ export default function App() {
                       Object.entries(features)
                         .filter(([, v]) => v > 0.5)
                         .sort(([, a], [, b]) => b - a)
-                        .map(([k]) => k.replace(/_/g, ' '))
+                        .map(([k]) => localizeFeatureName(k, isVi))
                     }
                     fraudScore={emaScore}
                     language={activeLanguage}
@@ -1068,6 +1185,117 @@ export default function App() {
 
               {/* Right side panels */}
               <div className="space-y-6 lg:col-span-8">
+                {/* Interactive Voice STT & 2-Way Conversation Bar (shown whenever a call is active) */}
+                {isCallActive && (
+                  <div className={`rounded-2xl border p-4 shadow-xs transition-all ${
+                    waitingForUserReply || isSttListening
+                      ? 'border-indigo-400 bg-indigo-50/90 ring-2 ring-indigo-300/60'
+                      : 'border-slate-200 bg-white'
+                  }`}>
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="flex items-center gap-2.5">
+                        <div className={`grid h-9 w-9 place-items-center rounded-xl border ${
+                          isSttListening
+                            ? 'bg-rose-600 border-rose-600 text-white animate-pulse'
+                            : 'bg-indigo-100 border-indigo-200 text-indigo-700'
+                        }`}>
+                          {isSttListening ? <Mic className="w-4 h-4" /> : <MessageCircle className="w-4 h-4" />}
+                        </div>
+                        <div>
+                          <h4 className="text-xs sm:text-sm font-bold text-slate-900">
+                            {currentCallId === 'live_mic'
+                              ? (isVi ? 'Micro Nhận Diện Giọng Nói Trực Tiếp (STT)' : 'Live Speech-to-Text Microphone')
+                              : (isVi ? 'Giao Tiếp 2 Chiều (Nói Hoặc Nhắn Phản Hồi Với Người Gọi)' : '2-Way Conversation (Speak or Type Reply)')}
+                          </h4>
+                          <p className="text-[11px] text-slate-600">
+                            {isSttListening
+                              ? (isVi ? `Đang nghe Tiếng Việt (${sttLang})... Hãy nói rõ ràng vào micro.` : `Listening (${sttLang})... Speak now.`)
+                              : (isVi ? 'Bấm nút Nói (STT), nhập câu trả lời, hoặc chọn nhanh phản hồi bên dưới để AI đối đáp trực tiếp.' : 'Click Speak (STT), type a reply, or tap a quick response below.')}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2 flex-shrink-0">
+                        <button
+                          type="button"
+                          onClick={handleToggleBrowserStt}
+                          className={`cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold border shadow-xs transition ${
+                            isSttListening
+                              ? 'bg-rose-600 text-white border-rose-600 hover:bg-rose-700'
+                              : 'bg-indigo-600 text-white border-indigo-600 hover:bg-indigo-700'
+                          }`}
+                        >
+                          {isSttListening ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
+                          {isSttListening
+                            ? (isVi ? 'Dừng Nghe (STT)' : 'Stop Listening')
+                            : (isVi ? 'Bật Micro Nói (STT)' : 'Speak (Mic STT)')}
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Text input + send */}
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault()
+                        sendUserReplyText()
+                      }}
+                      className="mt-3 flex gap-2"
+                    >
+                      <input
+                        type="text"
+                        value={userReplyDraft}
+                        onChange={(e) => setUserReplyDraft(e.target.value)}
+                        placeholder={
+                          isVi
+                            ? 'Nhập câu trả lời của bạn (ví dụ: Anh tên gì, ở đơn vị nào? Tôi không đọc mã OTP đâu)...'
+                            : 'Type your spoken response to the caller...'
+                        }
+                        className="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                      />
+                      <button
+                        type="submit"
+                        disabled={!userReplyDraft.trim()}
+                        className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 disabled:opacity-40 disabled:pointer-events-none transition"
+                      >
+                        <Send className="w-3.5 h-3.5" />
+                        {isVi ? 'Gửi' : 'Send'}
+                      </button>
+                    </form>
+
+                    {/* Quick reply chips for instant interaction */}
+                    {currentCallId !== 'live_mic' && (
+                      <div className="mt-2.5 flex flex-wrap gap-1.5">
+                        {(isVi
+                          ? [
+                              'Anh tên gì, ở đơn vị nào?',
+                              'Tại sao tài khoản của tôi lại bị khóa?',
+                              'Tôi không đọc mã OTP và không chuyển tiền đâu!',
+                              'Để tôi trực tiếp ra công an phường xác minh.',
+                            ]
+                          : [
+                              'What is your badge number and office?',
+                              'Why is my account suspended?',
+                              'I refuse to share any OTP or transfer money.',
+                            ]
+                        ).map((chip) => (
+                          <button
+                            key={chip}
+                            type="button"
+                            onClick={() => sendUserReplyText(chip)}
+                            className="cursor-pointer text-[11px] px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 hover:bg-indigo-100 hover:text-indigo-800 hover:border-indigo-300 transition font-medium"
+                          >
+                            💬 {chip}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    {sttError && (
+                      <p className="mt-2 text-[11px] text-rose-700 font-medium">{sttError}</p>
+                    )}
+                  </div>
+                )}
+
                 {/* Score + Features row */}
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                   <div className="glass-card p-6 glow-teal">
@@ -1078,7 +1306,7 @@ export default function App() {
                         <div className="mx-auto h-3 w-40 skeleton-block" />
                       </div>
                     ) : (
-                      <ScoreGauge score={emaScore} label={isVi ? "Chỉ Số Rủi Ro Lừa Đảo (EMA P_t)" : "Fraud Score (EMA)"} />
+                      <ScoreGauge score={emaScore} label={isVi ? "Chỉ Số Rủi Ro Lừa Đảo (EMA)" : "Fraud Score (EMA)"} />
                     )}
                   </div>
                   <div className="glass-card p-6">
@@ -1108,7 +1336,9 @@ export default function App() {
                         {isVi ? "Phân tích hành vi & kịch bản" : "Behavior & Scenario Intelligence"}
                       </span>
                       <h4 className="text-base font-bold text-slate-900">
-                        {callCategory || (isVi ? "Kịch bản cuộc gọi đang diễn ra" : "Live Call Scenario")}
+                        {currentCallId
+                          ? localizeCallDescription(currentCallId, callCategory || '', isVi)
+                          : (isVi ? "Kịch bản cuộc gọi đang diễn ra" : "Live Call Scenario")}
                       </h4>
                     </div>
                     <div className="flex items-center gap-2">
@@ -1132,7 +1362,7 @@ export default function App() {
                             key={tactic}
                             className="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200"
                           >
-                            {tactic}
+                            {localizeTacticName(tactic, isVi)}
                           </span>
                         ))}
                       </div>
@@ -1184,6 +1414,8 @@ export default function App() {
                     <TranscriptPanel
                       sentences={sentences}
                       isStreaming={isCallActive}
+                      interimTranscript={interimTranscript}
+                      language={activeLanguage}
                     />
                   )}
                 </div>
@@ -1196,11 +1428,11 @@ export default function App() {
         )}
 
         {activeTab === 'text-scanner' && (
-          <MultilingualTextScanner />
+          <MultilingualTextScanner language={activeLanguage} />
         )}
 
         {activeTab === 'url-scanner' && (
-          <UrlQrScanner />
+          <UrlQrScanner language={activeLanguage} />
         )}
 
         {activeTab === 'privacy' && (

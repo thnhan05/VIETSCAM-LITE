@@ -7,6 +7,7 @@ import {
   Shield,
   Clock,
 } from 'lucide-react'
+import { localizeFeatureName } from '../utils/i18n'
 
 // -------- Types --------
 export interface CallHistoryEntry {
@@ -224,7 +225,7 @@ export default function CallHistory({ entries }: CallHistoryProps) {
                               <p className="text-sm font-extrabold text-slate-800 tabular-nums">{entry.totalSentences}</p>
                             </div>
                             <div>
-                              <p className="text-[10px] text-slate-500 uppercase tracking-wider font-bold mb-1">Điểm Nguy Cơ Đỉnh (Peak)</p>
+                              <p className="text-[10px] text-slate-500 uppercase tracking-wider font-bold mb-1">Điểm Nguy Cơ Cao Nhất</p>
                               <p className={`text-sm font-extrabold tabular-nums ${getScoreColor(entry.peakScore)}`}>
                                 {(entry.peakScore * 100).toFixed(1)}%
                               </p>
@@ -244,7 +245,7 @@ export default function CallHistory({ entries }: CallHistoryProps) {
                               <div className="flex flex-wrap gap-1.5">
                                 {entry.topFeatures.map((feature) => (
                                   <span key={feature} className="text-[10px] px-2 py-0.5 bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-full font-semibold">
-                                    {feature.replace(/_/g, ' ')}
+                                    {localizeFeatureName(feature, true)}
                                   </span>
                                 ))}
                               </div>

@@ -34,7 +34,7 @@ class Transcriber:
 
     def __init__(
         self,
-        model_name: str = "tiny",
+        model_name: str = "base",
         default_language: str | None = None,
     ) -> None:
         self.model = None

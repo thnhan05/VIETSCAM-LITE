@@ -94,29 +94,30 @@ def _personalize_scammer_line_sync(
     call_description: str,
     recent_user_replies: list[str],
     recent_scammer_lines: list[str],
+    lang: str = "vi",
 ) -> str | None:
     """Call Anthropic API and return one personalized scammer sentence."""
     api_key = _read_anthropic_api_key_from_env()
     if api_key is None:
-        print("[Claude] API key not found in env; personalization disabled.")
         return None
 
-    # Redact key for logging (show only last 8 chars)
-    key_display = f"...{api_key[-8:]}" if len(api_key) > 8 else "***"
-    print(f"[Claude] API key loaded: {key_display}")
-    
     configured_model = os.getenv("SENTINEL_ANTHROPIC_MODEL", "claude-sonnet-4-5-latest")
     model_candidates = _candidate_anthropic_models(configured_model)
-    print(f"[Claude] Attempting personalization with model candidates: {model_candidates}")
     user_context = " | ".join(recent_user_replies[-3:])
     scammer_context = " | ".join(recent_scammer_lines[-2:])
 
-    system_prompt = (
-        "You are generating a scam call simulation sentence for cybersecurity training. "
-        "Return exactly one sentence, under 35 words, plain text only. "
-        "Keep it plausible for a phone scam and adapt to the victim reply context. "
-        "Do not include markdown, bullet points, labels, or safety disclaimers."
-    )
+    if lang == "vi":
+        system_prompt = (
+            "Bạn đang mô phỏng lời thoại cuộc gọi lừa đảo bằng Tiếng Việt để huấn luyện phòng chống lừa đảo cho người dùng Việt Nam. "
+            "Hãy trả về đúng 1 câu tiếng Việt tự nhiên, dưới 35 từ, không markdown, không nhãn, phản hồi trực tiếp theo câu nói gần nhất của nạn nhân."
+        )
+    else:
+        system_prompt = (
+            "You are generating a scam call simulation sentence for cybersecurity training. "
+            "Return exactly one sentence, under 35 words, plain text only. "
+            "Keep it plausible for a phone scam and adapt to the victim reply context. "
+            "Do not include markdown, bullet points, labels, or safety disclaimers."
+        )
 
     user_prompt = (
         f"Call scenario: {call_description}. "
@@ -127,7 +128,7 @@ def _personalize_scammer_line_sync(
 
     payload = {
         "model": model_candidates[0],
-        "max_tokens": 80,
+        "max_tokens": 100,
         "temperature": 0.7,
         "system": system_prompt,
         "messages": [{"role": "user", "content": user_prompt}],
@@ -150,41 +151,87 @@ def _personalize_scammer_line_sync(
         )
 
         try:
-            print(f"[Claude] API request to {ANTHROPIC_API_URL} using model: {model}")
             with urllib.request.urlopen(request, timeout=8) as response:
                 response_json = json.loads(response.read().decode("utf-8"))
 
             text = _extract_anthropic_text(response_json)
             if text is None:
-                print(f"[Claude] Model {model} returned empty text block.")
                 continue
 
-            personalized = " ".join(text.split())
-            print(f"[Claude] Personalized sentence ({model}): {personalized[:80]}...")
-            return personalized
+            return " ".join(text.split())
         except urllib.error.HTTPError as e:
             error_body = e.read().decode("utf-8") if e.fp else ""
-            print(f"[Claude] HTTP Error {e.code} on model {model}: {e.reason}")
-            print(f"[Claude] Response body: {error_body[:200]}")
-
             is_model_not_found = (
                 e.code == 404
                 and "not_found_error" in error_body
                 and "model:" in error_body
             )
             if is_model_not_found:
-                print(f"[Claude] Model not found: {model}. Trying next fallback.")
                 continue
             return None
-        except urllib.error.URLError as e:
-            print(f"[Claude] URL Error on model {model}: {e.reason}")
-            return None
-        except (TimeoutError, json.JSONDecodeError) as e:
-            print(f"[Claude] Request error on model {model}: {e}")
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError):
             return None
 
-    print("[Claude] No usable Anthropic model found; personalization disabled for this turn.")
     return None
+
+
+def _generate_rule_based_scammer_reply(
+    *,
+    user_text: str,
+    base_sentence: str,
+    call_id: str,
+    lang: str = "vi",
+) -> str:
+    """Contextual Vietnamese/English dialog responder when LLM API key is absent."""
+    lower = user_text.lower().strip()
+
+    if call_id == "vi_legitimate":
+        if any(w in lower for w in ["đổi", "dời", "bận", "khi nào", "mấy giờ"]):
+            return "Dạ vâng, phòng khám rất linh hoạt; anh chị có thể nhắn lại khung giờ phù hợp hoặc gọi số hotline chính thức để đổi lịch nhé."
+        if any(w in lower for w in ["cảm ơn", "ok", "đồng ý", "được", "nhớ rồi"]):
+            return "Dạ vâng, cảm ơn anh chị đã xác nhận. Hẹn gặp anh chị vào thứ Ba tuần tới lúc 14 giờ 30 phút ạ."
+        return base_sentence
+
+    if call_id == "legitimate":
+        return base_sentence
+
+    if lang == "vi" or call_id.startswith("vi_"):
+        # Skepticism / identity verification
+        if any(w in lower for w in ["tên gì", "đơn vị", "số hiệu", "giấy", "triệu tập", "lừa đảo", "xác minh", "giả mạo", "ai vậy"]):
+            if call_id == "vi_police_investigation":
+                return "Số hiệu cán bộ của tôi là 418-C02 thuộc Cơ quan Cảnh sát Điều tra; lệnh phong tỏa tài sản đã ký rồi, anh tuyệt đối không được cúp máy."
+            if call_id == "vi_bank_otp_theft":
+                return "Tôi là chuyên viên An ninh mạng tổng đài Vietcombank mã 209; hệ thống đang báo giao dịch rút 50 triệu đồng cần xác thực gấp."
+            if call_id == "vi_delivery_customs":
+                return "Đây là tổng đài bưu cục quốc tế Tân Sơn Nhất; kiện hàng mã VN892 đứng tên anh đang bị Hải quan lập biên bản giữ lại."
+            return "Hồ sơ của anh đã được ghi nhận trên hệ thống chính thức, chỉ còn 15 phút nữa là hết hạn xử lý khẩn cấp."
+
+        # Refusal / going directly to police or bank
+        if any(w in lower for w in ["không", "chẳng", "ra ngân hàng", "ra công an", "tự kiểm tra", "báo công an", "cúp máy", "nghỉ", "thôi"]):
+            if call_id == "vi_bank_otp_theft":
+                return "Nếu anh không đọc mã Smart OTP ngay bây giờ, tiền trong tài khoản sẽ bị kẻ gian rút sạch trong 2 phút và ngân hàng không chịu trách nhiệm."
+            if call_id == "vi_police_investigation":
+                return "Đây là chuyên án mật quốc gia, nếu anh tự ý cúp máy hay đi ra ngoài báo người khác, tòa án sẽ thực thi lệnh bắt tạm giam ngay chiều nay."
+            return "Anh tự ý ngắt kết nối lúc này sẽ bị tính là chống đối nghĩa vụ xác minh và chịu hoàn toàn trách nhiệm pháp lý."
+
+        # Confusion / fear / asking what to do
+        if any(w in lower for w in ["tại sao", "sao lại", "làm sao", "phải làm gì", "sợ", "nhầm", "oan", "giúp", "thế nào"]):
+            if call_id == "vi_bank_otp_theft":
+                return "Tài khoản của anh đang bị đăng nhập trái phép; anh chỉ cần đọc ngay mã Smart OTP 6 số vừa gửi về máy để tôi hủy lệnh chuyển tiền."
+            if call_id == "vi_police_investigation":
+                return "Có đối tượng đã đánh cắp CCCD của anh để rửa tiền; để chứng minh vô tội anh phải giữ bí mật và chuyển tiền vào tài khoản thanh tra tạm giữ."
+            if call_id == "vi_delivery_customs":
+                return "Để tránh bị truy tố hình sự về hàng cấm, anh vui lòng nộp khoản phí bảo lãnh 15 triệu đồng vào số tài khoản kho bạc kiểm tra."
+            return base_sentence
+
+        return base_sentence
+
+    # English contextual fallback
+    if any(w in lower for w in ["who", "badge", "scam", "fake", "verify", "proof"]):
+        return "My federal badge ID is 7492-A; this enforcement notice is active today and you must stay on the line to avoid a warrant."
+    if any(w in lower for w in ["no", "won't", "never", "hang up", "police", "bank"]):
+        return "Refusing to cooperate right now will trigger immediate account suspension and criminal prosecution within one hour."
+    return base_sentence
 
 
 async def _personalize_scammer_line(
@@ -193,6 +240,7 @@ async def _personalize_scammer_line(
     call_description: str,
     recent_user_replies: list[str],
     recent_scammer_lines: list[str],
+    lang: str = "vi",
 ) -> str | None:
     """Async wrapper for sentence personalization."""
     return await asyncio.to_thread(
@@ -201,6 +249,35 @@ async def _personalize_scammer_line(
         call_description=call_description,
         recent_user_replies=recent_user_replies,
         recent_scammer_lines=recent_scammer_lines,
+        lang=lang,
+    )
+
+
+async def _generate_smart_scammer_reply(
+    *,
+    user_text: str,
+    base_sentence: str,
+    call_id: str,
+    call_description: str,
+    recent_user_replies: list[str],
+    recent_scammer_lines: list[str],
+    lang: str = "vi",
+) -> str:
+    """Generate a contextual scammer reply using LLM if configured, else smart rule responder."""
+    personalized = await _personalize_scammer_line(
+        base_sentence=base_sentence,
+        call_description=call_description,
+        recent_user_replies=recent_user_replies,
+        recent_scammer_lines=recent_scammer_lines,
+        lang=lang,
+    )
+    if personalized:
+        return personalized
+    return _generate_rule_based_scammer_reply(
+        user_text=user_text,
+        base_sentence=base_sentence,
+        call_id=call_id,
+        lang=lang,
     )
 
 
@@ -288,9 +365,9 @@ def _round_features(features: dict[str, float]) -> dict[str, float | int]:
 SAMPLE_CALLS = {
     "live_mic": {
         "file": None,
-        "caller": "Live microphone",
-        "caller_name": "Local Device Input",
-        "description": "Real-time microphone detection",
+        "caller": "Micro trực tiếp (STT)",
+        "caller_name": "Micro Trên Thiết Bị",
+        "description": "Nhận diện giọng nói trực tiếp (Tiếng Việt & Tiếng Anh)",
     },
     "irs_scam": {
         "file": "sample_calls/irs_scam.txt",
@@ -618,16 +695,19 @@ class BatchDetectRequest(BaseModel):
 
 class UrlScanRequest(BaseModel):
     url: str
+    lang: str = "vi"
 
 
 class QrScanRequest(BaseModel):
     payload: str
+    lang: str = "vi"
 
 
-def _analyze_url(raw_url: str) -> dict:
+def _analyze_url(raw_url: str, lang: str = "vi") -> dict:
     import math
     from urllib.parse import urlparse
 
+    is_vi = lang.lower() != "en"
     url = raw_url.strip()
     if not url.startswith(("http://", "https://")):
         url = "http://" + url
@@ -644,7 +724,11 @@ def _analyze_url(raw_url: str) -> dict:
     indicators = []
     is_ip = bool(re.match(r"^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$", host))
     if is_ip:
-        indicators.append("Direct IP address used instead of reputable domain name")
+        indicators.append(
+            "Sử dụng địa chỉ IP trần thay vì tên miền ngân hàng/tổ chức uy tín"
+            if is_vi else
+            "Direct IP address used instead of reputable domain name"
+        )
 
     suspicious_tlds = [
         ".top", ".xyz", ".club", ".work", ".vip", ".tk", ".ml", ".ga",
@@ -652,7 +736,11 @@ def _analyze_url(raw_url: str) -> dict:
     ]
     has_bad_tld = any(host.endswith(tld) for tld in suspicious_tlds)
     if has_bad_tld:
-        indicators.append("Registered under high-risk TLD commonly abused by cybercriminals")
+        indicators.append(
+            "Tên miền sử dụng đuôi rủi ro cao (.top, .xyz, .vip...) thường bị kẻ lừa đảo lợi dụng"
+            if is_vi else
+            "Registered under high-risk TLD commonly abused by cybercriminals"
+        )
 
     shorteners = [
         "bit.ly", "tinyurl.com", "t.co", "goo.gl", "cutt.ly",
@@ -660,20 +748,33 @@ def _analyze_url(raw_url: str) -> dict:
     ]
     is_shortened = any(s in host for s in shorteners)
     if is_shortened:
-        indicators.append("Shortened link disguising the true destination address")
+        indicators.append(
+            "Liên kết rút gọn nhằm che giấu địa chỉ trang web đích thực sự"
+            if is_vi else
+            "Shortened link disguising the true destination address"
+        )
 
     keywords = [
         "vietcombank", "techcombank", "bidv", "mbbank", "acb", "tpbank",
-        "vpbank", "paypal", "apple", "netflix", "amazon", "chase",
-        "wellsfargo", "secure", "verify", "login", "signin", "update",
-        "xac-minh", "khoa-the", "dang-nhap"
+        "vpbank", "momo", "zalopay", "paypal", "apple", "netflix", "amazon",
+        "chase", "wellsfargo", "secure", "verify", "login", "signin", "update",
+        "xac-minh", "xacminh", "smartotp", "khoa-the", "dang-nhap", "nhan-thuong",
+        "reward", "claim"
     ]
     found_kw = [k for k in keywords if k in host or k in path]
     if found_kw:
-        indicators.append(f"Contains deceptive financial/credential keywords: {', '.join(found_kw)}")
+        indicators.append(
+            f"Chứa từ khóa mạo danh ngân hàng/ví điện tử hoặc dụ xác thực: {', '.join(found_kw)}"
+            if is_vi else
+            f"Contains deceptive financial/credential keywords: {', '.join(found_kw)}"
+        )
 
     if entropy > 3.8:
-        indicators.append("High domain character entropy indicative of algorithmic generation")
+        indicators.append(
+            "Độ biến dị ký tự tên miền (Entropy) cao bất thường, dấu hiệu tên miền tạo tự động (DGA)"
+            if is_vi else
+            "High domain character entropy indicative of algorithmic generation"
+        )
 
     score = 0.04
     if is_ip:
@@ -706,18 +807,31 @@ def _analyze_url(raw_url: str) -> dict:
 
     recommendations = []
     if is_malicious:
-        recommendations.append("Do NOT enter any passwords, OTP codes, or personal credentials on this site")
-        recommendations.append("Do not download files or authorize browser security certificates from this origin")
-        recommendations.append("Verify the organization URL independently through their official portal")
+        if is_vi:
+            recommendations.append("Tuyệt đối KHÔNG nhập mật khẩu, mã OTP hoặc thông tin thẻ ngân hàng trên trang này")
+            recommendations.append("Không tải tệp tin APK/IPA hay cấp quyền truy cập thiết bị từ đường dẫn lạ")
+            recommendations.append("Tự mở ứng dụng ngân hàng/ví chính thức thay vì bấm vào link được gửi")
+        else:
+            recommendations.append("Do NOT enter any passwords, OTP codes, or personal credentials on this site")
+            recommendations.append("Do not download files or authorize browser security certificates from this origin")
+            recommendations.append("Verify the organization URL independently through their official portal")
     else:
-        recommendations.append("Ensure HTTPS encryption padlock is present before entering personal data")
+        recommendations.append(
+            "Kiểm tra kỹ tên miền chính thức và chứng chỉ bảo mật HTTPS trước khi đăng nhập"
+            if is_vi else
+            "Ensure HTTPS encryption padlock is present before entering personal data"
+        )
 
     return {
         "url": raw_url,
         "is_malicious": is_malicious,
         "risk_score": round(score, 3),
         "risk_level": risk_level,
-        "threat_indicators": indicators or ["No overt deceptive domain patterns detected"],
+        "threat_indicators": indicators or [
+            "Không phát hiện dấu hiệu giả mạo tên miền rõ ràng"
+            if is_vi else
+            "No overt deceptive domain patterns detected"
+        ],
         "domain_analysis": {
             "hostname": host,
             "path_depth": len([p for p in path.split("/") if p]),
@@ -797,24 +911,29 @@ async def health_v1():
 @app.post("/api/v1/url-scan")
 async def scan_url_v1(payload: UrlScanRequest):
     """Scan suspicious URL for deceptive indicators, high-risk TLDs, and phishing patterns."""
-    return _analyze_url(payload.url)
+    return _analyze_url(payload.url, lang=payload.lang)
 
 
 @app.post("/api/v1/qr-scan")
 async def scan_qr_v1(payload: QrScanRequest):
     """Scan decoded QR code content for phishing links or fraudulent coercive payloads."""
     payload_str = payload.payload.strip()
+    is_vi = payload.lang.lower() != "en"
     is_url = bool(re.match(r"^https?://", payload_str, re.IGNORECASE))
     
     if is_url:
-        url_res = _analyze_url(payload_str)
+        url_res = _analyze_url(payload_str, lang=payload.lang)
         url_res["scan_type"] = "qr_quishing"
-        url_res["qr_warning"] = "QR code points directly to an external website (Quishing vector)"
+        url_res["qr_warning"] = (
+            "Mã QR này trỏ trực tiếp tới một đường dẫn web bên ngoài (nguy cơ bẫy Quishing)"
+            if is_vi else
+            "QR code points directly to an external website (Quishing vector)"
+        )
         return url_res
 
     # Text / crypto / prompt payload
     engine = _get_scam_engine()
-    text_res = engine.detect(payload_str)
+    text_res = engine.detect(payload_str, metadata={"ui_language": payload.lang})
     text_res["scan_type"] = "qr_text_payload"
     return text_res
 
@@ -932,6 +1051,67 @@ async def get_academic_scenarios_v1():
 # ---------------------------------------------------------------------------
 
 
+async def _score_and_emit_turn(
+    websocket: WebSocket,
+    engine,
+    accumulator,
+    sentence: str,
+    *,
+    speaker: str,
+    index: int,
+    call_start_time: float,
+    ui_lang: str = "vi",
+    update_ema: bool = True,
+):
+    """Score a single speech turn and emit unified WebSocket sentence event."""
+    t0 = time.perf_counter()
+    res = engine.analyze_sentence(sentence)
+    inference_ms = (time.perf_counter() - t0) * 1000.0
+
+    if update_ema:
+        ema_score = accumulator.update(res.score)
+        reason_lang = "vi" if (ui_lang == "vi" or res.language == "vi") else "en"
+        alert = engine.alert_engine.evaluate(
+            ema_score, res.features, language=reason_lang, tactics=res.tactics
+        )
+        alert_payload = {
+            "should_alert": alert.should_alert,
+            "risk_level": alert.risk_level.value,
+            "reasons": alert.reasons,
+            "tactics": res.tactics,
+            "language": res.language,
+        }
+    else:
+        ema_score = accumulator.current_score
+        alert_payload = {
+            "should_alert": False,
+            "risk_level": "safe",
+            "reasons": [],
+            "tactics": [],
+            "language": res.language,
+        }
+
+    elapsed = time.time() - call_start_time
+    await websocket.send_json(
+        {
+            "type": "sentence",
+            "speaker": speaker,
+            "index": index,
+            "text": sentence,
+            "raw_score": round(float(res.score), 4),
+            "ema_score": round(float(ema_score), 4),
+            "language": res.language,
+            "tactics": res.tactics if update_ema else [],
+            "features": _round_features(res.features),
+            "alert": alert_payload,
+            "elapsed_seconds": round(elapsed, 1),
+            "inference_ms": round(inference_ms, 2),
+            "timestamp": time.time(),
+        }
+    )
+    return res, ema_score, alert_payload
+
+
 @app.websocket("/ws/call/{call_id}")
 async def call_detection(websocket: WebSocket, call_id: str):
     """WebSocket endpoint for real-time call fraud detection."""
@@ -939,11 +1119,17 @@ async def call_detection(websocket: WebSocket, call_id: str):
     active_connections.append(websocket)
 
     try:
+        if call_id == "live":
+            call_id = "live_mic"
         if call_id not in SAMPLE_CALLS:
-            await websocket.send_json({"error": f"Unknown call: {call_id}"})
+            await websocket.send_json({"error": f"Không tìm thấy kịch bản: {call_id}"})
             return
 
         call_info = SAMPLE_CALLS[call_id]
+        ui_lang = websocket.query_params.get("lang") or (
+            "vi" if call_id.startswith("vi_") or call_id == "live_mic" else "vi"
+        )
+        call_lang = "vi" if call_id.startswith("vi_") else ui_lang
 
         await websocket.send_json(
             {
@@ -951,6 +1137,7 @@ async def call_detection(websocket: WebSocket, call_id: str):
                 "caller": call_info["caller"],
                 "caller_name": call_info["caller_name"],
                 "description": call_info["description"],
+                "language": call_lang,
                 "timestamp": time.time(),
             }
         )
@@ -960,7 +1147,13 @@ async def call_detection(websocket: WebSocket, call_id: str):
         )
 
         if call_id == "live_mic":
-            await run_live_mic_detection(websocket, input_device=input_device)
+            server_mic = websocket.query_params.get("server_mic") == "1"
+            await run_live_mic_detection(
+                websocket,
+                input_device=input_device,
+                ui_lang=ui_lang,
+                use_server_mic=server_mic,
+            )
             return
 
         # Load transcript sentences
@@ -972,6 +1165,10 @@ async def call_detection(websocket: WebSocket, call_id: str):
             await run_interactive_scripted_call(
                 websocket,
                 sentences,
+                call_id=call_id,
+                call_description=call_info["description"],
+                call_lang=call_lang,
+                ui_lang=ui_lang,
                 input_device=input_device,
             )
             return
@@ -981,18 +1178,18 @@ async def call_detection(websocket: WebSocket, call_id: str):
         accumulator = ScoreAccumulator(alpha=0.3)
 
         call_start_time = time.time()
+        turn_index = 0
+        user_replies: list[str] = []
+        scammer_history: list[str] = []
 
         for i, sentence in enumerate(sentences):
             if i == 0:
                 await asyncio.sleep(1.0)
             else:
-                # Calculate natural speaking duration based on previous sentence
                 prev_text = sentences[i - 1]
                 word_count = len(prev_text.split())
-                # Vietnamese normal speaking rate: ~2.8 to 3.2 syllables/sec + 1.2s pause
                 pause_duration = max(4.5, word_count * 0.36 + 1.2)
 
-                # Responsive wait loop: allows user to block or dismiss immediately
                 step_interval = 0.15
                 elapsed_wait = 0.0
                 while elapsed_wait < pause_duration:
@@ -1001,12 +1198,54 @@ async def call_detection(websocket: WebSocket, call_id: str):
                             websocket.receive_text(), timeout=step_interval
                         )
                         data = json.loads(msg)
-                        if data.get("action") == "block":
+                        action = data.get("action")
+                        if action == "block":
                             await websocket.send_json(
                                 {"type": "call_blocked", "timestamp": time.time()}
                             )
                             return
-                        elif data.get("action") == "dismiss":
+                        elif action in ("user_speech", "live_transcript"):
+                            user_text = str(data.get("text", "")).strip()
+                            if user_text:
+                                user_replies.append(user_text)
+                                await _score_and_emit_turn(
+                                    websocket,
+                                    engine,
+                                    accumulator,
+                                    user_text,
+                                    speaker="you",
+                                    index=turn_index,
+                                    call_start_time=call_start_time,
+                                    ui_lang=ui_lang,
+                                    update_ema=False,
+                                )
+                                turn_index += 1
+
+                                # Generate immediate contextual scammer reply to user's message
+                                reply_line = await _generate_smart_scammer_reply(
+                                    user_text=user_text,
+                                    base_sentence=sentence,
+                                    call_id=call_id,
+                                    call_description=call_info["description"],
+                                    recent_user_replies=user_replies,
+                                    recent_scammer_lines=scammer_history,
+                                    lang=call_lang,
+                                )
+                                scammer_history.append(reply_line)
+                                await _score_and_emit_turn(
+                                    websocket,
+                                    engine,
+                                    accumulator,
+                                    reply_line,
+                                    speaker="scammer",
+                                    index=turn_index,
+                                    call_start_time=call_start_time,
+                                    ui_lang=ui_lang,
+                                    update_ema=True,
+                                )
+                                turn_index += 1
+                                elapsed_wait = 0.0  # Give audio time to play before next scripted line
+                        elif action == "dismiss":
                             pass
                     except asyncio.TimeoutError:
                         pass
@@ -1014,42 +1253,19 @@ async def call_detection(websocket: WebSocket, call_id: str):
                         pass
                     elapsed_wait += step_interval
 
-            t0 = time.perf_counter()
-            res = engine.analyze_sentence(sentence)
-            _inference_ms = (time.perf_counter() - t0) * 1000
-
-            ema_score = accumulator.update(res.score)
-            alert = engine.alert_engine.evaluate(
-                ema_score, res.features, language=res.language, tactics=res.tactics
+            scammer_history.append(sentence)
+            await _score_and_emit_turn(
+                websocket,
+                engine,
+                accumulator,
+                sentence,
+                speaker="scammer",
+                index=turn_index,
+                call_start_time=call_start_time,
+                ui_lang=ui_lang,
+                update_ema=True,
             )
-            elapsed = time.time() - call_start_time
-
-            await websocket.send_json(
-                {
-                    "type": "sentence",
-                    "speaker": "scammer",
-                    "index": i,
-                    "text": sentence,
-                    "raw_score": round(res.score, 4),
-                    "ema_score": round(ema_score, 4),
-                    "language": res.language,
-                    "tactics": res.tactics,
-                    "features": {
-                        k: round(v, 4) if isinstance(v, float) else int(v)
-                        for k, v in res.features.items()
-                    },
-                    "alert": {
-                        "should_alert": alert.should_alert,
-                        "risk_level": alert.risk_level.value,
-                        "reasons": alert.reasons,
-                        "tactics": res.tactics,
-                        "language": res.language,
-                    },
-                    "elapsed_seconds": round(elapsed, 1),
-                    "inference_ms": round(_inference_ms, 2),
-                    "timestamp": time.time(),
-                }
-            )
+            turn_index += 1
 
             try:
                 msg = await asyncio.wait_for(
@@ -1061,8 +1277,6 @@ async def call_detection(websocket: WebSocket, call_id: str):
                         {"type": "call_blocked", "timestamp": time.time()}
                     )
                     return
-                elif data.get("action") == "dismiss":
-                    pass
             except asyncio.TimeoutError:
                 pass
             except json.JSONDecodeError:
@@ -1074,7 +1288,7 @@ async def call_detection(websocket: WebSocket, call_id: str):
                 "final_score": round(accumulator.current_score, 4),
                 "peak_score": round(accumulator.peak_score, 4),
                 "mean_score": round(accumulator.mean_score, 4),
-                "total_sentences": len(sentences),
+                "total_sentences": turn_index,
                 "duration_seconds": round(time.time() - call_start_time, 1),
                 "timestamp": time.time(),
             }
@@ -1094,29 +1308,90 @@ async def call_detection(websocket: WebSocket, call_id: str):
             active_connections.remove(websocket)
 
 
+async def _wait_for_browser_reply(
+    websocket: WebSocket,
+    timeout_seconds: float,
+) -> tuple[str | None, bool]:
+    """Wait for a spoken (browser STT) or typed user reply via WebSocket.
+
+    Returns (text_or_none, was_blocked_or_skipped).
+    """
+    deadline = time.time() + timeout_seconds
+    while time.time() < deadline:
+        remaining = max(0.05, min(0.25, deadline - time.time()))
+        try:
+            msg = await asyncio.wait_for(websocket.receive_text(), timeout=remaining)
+            data = json.loads(msg)
+            action = data.get("action")
+            if action == "block":
+                return "__BLOCK__", True
+            if action == "skip_turn":
+                return None, False
+            if action in ("user_speech", "live_transcript"):
+                txt = str(data.get("text", "")).strip()
+                if txt:
+                    return txt, False
+        except asyncio.TimeoutError:
+            continue
+        except json.JSONDecodeError:
+            continue
+    return None, False
+
+
 async def run_interactive_scripted_call(
     websocket: WebSocket,
     scripted_sentences: list[str],
+    *,
+    call_id: str = "vi_police_investigation",
+    call_description: str = "Interactive scam call simulation",
+    call_lang: str = "vi",
+    ui_lang: str = "vi",
     input_device: str | int | None = None,
 ) -> None:
-    """Turn-based scripted call: scammer line, wait for user reply, repeat."""
-    try:
-        from live_mic import LiveMicCapture
-    except ImportError:
-        from demo.backend.live_mic import LiveMicCapture
-    from sentinel_edge.audio.transcriber import Transcriber
-    from sentinel_edge.engine import SentinelEngine
+    """Turn-based interactive call supporting Browser STT, Text Reply, and optional local server Mic."""
+    from sentinel_edge.classifier.score_accumulator import ScoreAccumulator
 
-    engine = SentinelEngine(models_dir=os.path.join(_PROJECT_ROOT, "models"))
-    engine.reset_call_state()
-    mic = LiveMicCapture(
-        sample_rate=16_000,
-        chunk_size=2048,
-        channels=1,
-        input_device=(input_device if input_device is not None else _read_input_device_from_env()),
-    )
-    whisper_model = os.getenv("SENTINEL_WHISPER_MODEL", "base.en")
-    transcriber = Transcriber(model_name=whisper_model)
+    engine = _get_text_engine()
+    accumulator = ScoreAccumulator(alpha=0.3)
+
+    # Try optional local server mic + Whisper ONLY if available; never crash on cloud servers
+    mic = None
+    transcriber = None
+    server_mic_ready = False
+    try:
+        try:
+            from live_mic import LiveMicCapture
+        except ImportError:
+            from demo.backend.live_mic import LiveMicCapture
+        from sentinel_edge.audio.transcriber import Transcriber
+
+        if websocket.query_params.get("server_mic") == "1":
+            mic = LiveMicCapture(
+                sample_rate=16_000,
+                chunk_size=2048,
+                channels=1,
+                input_device=(input_device if input_device is not None else _read_input_device_from_env()),
+            )
+            whisper_model = os.getenv("SENTINEL_WHISPER_MODEL", "base")
+            transcriber = Transcriber(model_name=whisper_model, default_language=call_lang)
+            mic.start()
+            server_mic_ready = True
+    except Exception:
+        mic = None
+        server_mic_ready = False
+
+    if not server_mic_ready:
+        await websocket.send_json(
+            {
+                "type": "status",
+                "message": (
+                    "Chế độ đối thoại 2 chiều đã sẵn sàng: Bạn có thể bấm nút Micro trên web để nói Tiếng Việt hoặc nhập câu trả lời."
+                    if ui_lang == "vi"
+                    else "Interactive 2-way dialog ready: use the browser Microphone (STT) or type your reply."
+                ),
+                "timestamp": time.time(),
+            }
+        )
 
     call_start_time = time.time()
     turn_index = 0
@@ -1128,52 +1403,31 @@ async def run_interactive_scripted_call(
     last_scammer_sentence = ""
 
     try:
-        mic.start()
-
         for scam_sentence in scripted_sentences:
             await asyncio.sleep(1.0)
 
             line_to_send = scam_sentence
             if user_replies:
-                print(f"[Main] Attempting personalization (user has {len(user_replies)} replies)")
-                personalized = await _personalize_scammer_line(
+                line_to_send = await _generate_smart_scammer_reply(
+                    user_text=user_replies[-1],
                     base_sentence=scam_sentence,
-                    call_description="Interactive scam call simulation",
+                    call_id=call_id,
+                    call_description=call_description,
                     recent_user_replies=user_replies,
                     recent_scammer_lines=scammer_history,
+                    lang=call_lang,
                 )
-                if personalized:
-                    line_to_send = personalized
-            else:
-                print(f"[Main] No user replies yet; skipping personalization")
 
-            t0 = time.perf_counter()
-            fraud_score, features = engine.analyze_sentence(line_to_send)
-            ema_score = engine.accumulator.update(fraud_score)
-            alert = engine.alert_engine.evaluate(ema_score, features)
-            inference_ms = (time.perf_counter() - t0) * 1000.0
-
-            await websocket.send_json(
-                {
-                    "type": "sentence",
-                    "speaker": "scammer",
-                    "index": turn_index,
-                    "text": line_to_send,
-                    "raw_score": round(fraud_score, 4),
-                    "ema_score": round(ema_score, 4),
-                    "features": {
-                        k: round(v, 4) if isinstance(v, float) else int(v)
-                        for k, v in features.items()
-                    },
-                    "alert": {
-                        "should_alert": alert.should_alert,
-                        "risk_level": alert.risk_level.value,
-                        "reasons": alert.reasons,
-                    },
-                    "elapsed_seconds": round(time.time() - call_start_time, 1),
-                    "inference_ms": round(inference_ms, 2),
-                    "timestamp": time.time(),
-                }
+            res, ema_score, alert_payload = await _score_and_emit_turn(
+                websocket,
+                engine,
+                accumulator,
+                line_to_send,
+                speaker="scammer",
+                index=turn_index,
+                call_start_time=call_start_time,
+                ui_lang=ui_lang,
+                update_ema=True,
             )
             turn_index += 1
             scammer_turn_count += 1
@@ -1183,22 +1437,30 @@ async def run_interactive_scripted_call(
             elapsed_seconds = time.time() - call_start_time
             if (
                 not fraud_alert_sent
-                and alert.should_alert
+                and alert_payload["should_alert"]
                 and scammer_turn_count >= MIN_SCAMMER_TURNS_FOR_ALERT
-                and user_reply_count >= MIN_USER_REPLIES_FOR_ALERT
-                and elapsed_seconds >= MIN_CALL_SECONDS_FOR_ALERT
+                and user_reply_count >= 1
+                and elapsed_seconds >= 10.0
             ):
                 fraud_alert_sent = True
                 await websocket.send_json(
                     {
                         "type": "fraud_detected",
-                        "message": "High scam risk detected. Hang up now.",
-                        "risk_level": alert.risk_level.value,
+                        "message": (
+                            "Phát hiện nguy cơ lừa đảo rất cao! Hãy cúp máy ngay lập tức."
+                            if ui_lang == "vi"
+                            else "High scam risk detected. Hang up now."
+                        ),
+                        "risk_level": alert_payload["risk_level"],
                         "ema_score": round(ema_score, 4),
-                        "reasons": alert.reasons,
+                        "reasons": alert_payload["reasons"],
                         "timestamp": time.time(),
                     }
                 )
+
+            # Calculate speaking playback time before prompting user reply
+            word_count = len(line_to_send.split())
+            await asyncio.sleep(min(4.0, max(1.5, word_count * 0.22)))
 
             await websocket.send_json(
                 {
@@ -1208,37 +1470,37 @@ async def run_interactive_scripted_call(
                 }
             )
 
-            # Ensure only fresh user turn audio is considered.
-            mic.drain_queue()
-
-            user_sentence, heard_audio = await _capture_user_sentence(
-                websocket=websocket,
-                mic=mic,
-                transcriber=transcriber,
-                timeout_seconds=INTERACTIVE_REPLY_TIMEOUT_SECONDS,
-                listen_start_delay_seconds=REPLY_LISTEN_START_DELAY_SECONDS,
-                voice_activity_rms_threshold=VOICE_ACTIVITY_RMS_THRESHOLD,
-                min_voiced_seconds_for_transcribe=MIN_VOICED_SECONDS_FOR_TRANSCRIBE,
-            )
-
-            if not heard_audio:
-                await websocket.send_json(
-                    {
-                        "type": "error",
-                        "message": (
-                            "No microphone audio detected during reply window. "
-                            "Check OS microphone permission and input device selection."
-                        ),
-                        "timestamp": time.time(),
-                    }
+            user_sentence: str | None = None
+            if server_mic_ready and mic is not None and transcriber is not None:
+                mic.drain_queue()
+                user_sentence, heard_audio = await _capture_user_sentence(
+                    websocket=websocket,
+                    mic=mic,
+                    transcriber=transcriber,
+                    timeout_seconds=INTERACTIVE_REPLY_TIMEOUT_SECONDS,
+                    listen_start_delay_seconds=REPLY_LISTEN_START_DELAY_SECONDS,
+                    voice_activity_rms_threshold=VOICE_ACTIVITY_RMS_THRESHOLD,
+                    min_voiced_seconds_for_transcribe=MIN_VOICED_SECONDS_FOR_TRANSCRIBE,
                 )
-                continue
+            else:
+                user_sentence, blocked = await _wait_for_browser_reply(
+                    websocket, timeout_seconds=INTERACTIVE_REPLY_TIMEOUT_SECONDS
+                )
+                if blocked and user_sentence == "__BLOCK__":
+                    await websocket.send_json(
+                        {"type": "call_blocked", "timestamp": time.time()}
+                    )
+                    return
 
             if user_sentence is None:
                 await websocket.send_json(
                     {
                         "type": "user_timeout",
-                        "message": "No reply detected, continuing call.",
+                        "message": (
+                            "Chưa thấy phản hồi, tiếp tục kịch bản cuộc gọi."
+                            if ui_lang == "vi"
+                            else "No reply detected, continuing call."
+                        ),
                         "timestamp": time.time(),
                     }
                 )
@@ -1248,67 +1510,45 @@ async def run_interactive_scripted_call(
                 await websocket.send_json(
                     {
                         "type": "user_echo_detected",
-                        "message": "Detected speaker echo. Use headphones or lower volume and repeat.",
+                        "message": (
+                            "Phát hiện tiếng vọng loa ngoài. Vui lòng dùng tai nghe hoặc giảm âm lượng rồi nói lại."
+                            if ui_lang == "vi"
+                            else "Detected speaker echo. Use headphones or lower volume and repeat."
+                        ),
                         "timestamp": time.time(),
                     }
                 )
                 continue
 
-            # Score user reply for display only. Do not mix into scammer EMA.
-            user_score, user_features = engine.analyze_sentence(user_sentence)
             user_replies.append(user_sentence)
             user_reply_count += 1
-            await websocket.send_json(
-                {
-                    "type": "sentence",
-                    "speaker": "you",
-                    "index": turn_index,
-                    "text": user_sentence,
-                    "raw_score": round(user_score, 4),
-                    "ema_score": round(engine.accumulator.current_score, 4),
-                    "features": {
-                        k: round(v, 4) if isinstance(v, float) else int(v)
-                        for k, v in user_features.items()
-                    },
-                    "alert": {
-                        "should_alert": False,
-                        "risk_level": "safe",
-                        "reasons": [],
-                    },
-                    "elapsed_seconds": round(time.time() - call_start_time, 1),
-                    "inference_ms": 0.0,
-                    "timestamp": time.time(),
-                }
+            await _score_and_emit_turn(
+                websocket,
+                engine,
+                accumulator,
+                user_sentence,
+                speaker="you",
+                index=turn_index,
+                call_start_time=call_start_time,
+                ui_lang=ui_lang,
+                update_ema=False,
             )
             turn_index += 1
-
-            # Allow client action such as manual block/hangup.
-            try:
-                msg = await asyncio.wait_for(websocket.receive_text(), timeout=0.01)
-                data = json.loads(msg)
-                if data.get("action") == "block":
-                    await websocket.send_json(
-                        {"type": "call_blocked", "timestamp": time.time()}
-                    )
-                    break
-            except asyncio.TimeoutError:
-                pass
-            except json.JSONDecodeError:
-                pass
 
         await websocket.send_json(
             {
                 "type": "call_end",
-                "final_score": round(engine.accumulator.current_score, 4),
-                "peak_score": round(engine.accumulator.peak_score, 4),
-                "mean_score": round(engine.accumulator.mean_score, 4),
+                "final_score": round(accumulator.current_score, 4),
+                "peak_score": round(accumulator.peak_score, 4),
+                "mean_score": round(accumulator.mean_score, 4),
                 "total_sentences": turn_index,
                 "duration_seconds": round(time.time() - call_start_time, 1),
                 "timestamp": time.time(),
             }
         )
     finally:
-        mic.stop()
+        if mic is not None:
+            mic.stop()
 
 
 async def _capture_user_sentence(
@@ -1431,61 +1671,117 @@ def _looks_like_echo(user_sentence: str, scam_sentence: str) -> bool:
 async def run_live_mic_detection(
     websocket: WebSocket,
     input_device: str | int | None = None,
+    ui_lang: str = "vi",
+    use_server_mic: bool = False,
 ) -> None:
-    """Run live microphone -> transcription -> model scoring pipeline."""
-    try:
-        from live_mic import LiveMicCapture
-    except ImportError:
-        from demo.backend.live_mic import LiveMicCapture
+    """Unified live microphone detection: Browser WebSocket STT (primary) + optional server Whisper."""
     from sentinel_edge.audio.sentence_splitter import SentenceSplitter
-    from sentinel_edge.audio.transcriber import Transcriber
-    from sentinel_edge.engine import SentinelEngine
+    from sentinel_edge.classifier.score_accumulator import ScoreAccumulator
 
-    mic = LiveMicCapture(
-        sample_rate=16_000,
-        chunk_size=2048,
-        channels=1,
-        input_device=(input_device if input_device is not None else _read_input_device_from_env()),
-    )
+    engine = _get_text_engine()
+    accumulator = ScoreAccumulator(alpha=0.3)
     splitter = SentenceSplitter()
-    whisper_model = os.getenv("SENTINEL_WHISPER_MODEL", "base.en")
-    transcriber = Transcriber(model_name=whisper_model)
-    engine = SentinelEngine(models_dir=os.path.join(_PROJECT_ROOT, "models"))
-    engine.reset_call_state()
+
+    mic = None
+    transcriber = None
+    server_mic_ready = False
+
+    if use_server_mic:
+        try:
+            try:
+                from live_mic import LiveMicCapture
+            except ImportError:
+                from demo.backend.live_mic import LiveMicCapture
+            from sentinel_edge.audio.transcriber import Transcriber
+
+            mic = LiveMicCapture(
+                sample_rate=16_000,
+                chunk_size=2048,
+                channels=1,
+                input_device=(input_device if input_device is not None else _read_input_device_from_env()),
+            )
+            whisper_model = os.getenv("SENTINEL_WHISPER_MODEL", "base")
+            transcriber = Transcriber(
+                model_name=whisper_model,
+                default_language=(None if ui_lang == "auto" else ui_lang),
+            )
+            mic.start()
+            server_mic_ready = True
+        except Exception:
+            mic = None
+            server_mic_ready = False
+
+    await websocket.send_json(
+        {
+            "type": "status",
+            "message": (
+                "Đang lắng nghe giọng nói trực tiếp qua Micro trình duyệt (Tiếng Việt & Tiếng Anh)."
+                if not server_mic_ready
+                else "Đang lắng nghe trực tiếp qua Micro thiết bị & Whisper đa ngôn ngữ."
+            )
+            if ui_lang == "vi"
+            else (
+                "Listening live via Browser Speech-to-Text (Vietnamese & English)."
+                if not server_mic_ready
+                else "Listening live via local microphone & multilingual Whisper."
+            ),
+            "timestamp": time.time(),
+        }
+    )
 
     call_start_time = time.time()
     sentence_index = 0
     chunk_accumulator: list[np.ndarray] = []
     accumulated_samples = 0
-    # Transcribe roughly every 2 seconds for stable Whisper context.
     target_samples = 16_000 * 2
 
     try:
-        mic.start()
-
         while True:
-            # Non-blocking action handling from client.
             try:
-                msg = await asyncio.wait_for(websocket.receive_text(), timeout=0.01)
+                msg = await asyncio.wait_for(
+                    websocket.receive_text(),
+                    timeout=(0.02 if server_mic_ready else 0.15),
+                )
                 data = json.loads(msg)
-                if data.get("action") == "block":
-                    await websocket.send_json(
-                        {"type": "call_blocked", "timestamp": time.time()}
-                    )
+                action = data.get("action")
+                if action in ("stop", "block"):
+                    if action == "block":
+                        await websocket.send_json(
+                            {"type": "call_blocked", "timestamp": time.time()}
+                        )
                     break
+                if action in ("live_transcript", "user_speech"):
+                    spoken = str(data.get("text", "")).strip()
+                    if spoken:
+                        for part in _split_sentences(spoken) or [spoken]:
+                            await _score_and_emit_turn(
+                                websocket,
+                                engine,
+                                accumulator,
+                                part.strip(),
+                                speaker="scammer",
+                                index=sentence_index,
+                                call_start_time=call_start_time,
+                                ui_lang=ui_lang,
+                                update_ema=True,
+                            )
+                            sentence_index += 1
             except asyncio.TimeoutError:
                 pass
             except json.JSONDecodeError:
                 pass
 
-            chunk = mic.get_chunk(timeout=0.2)
+            if not (server_mic_ready and mic is not None and transcriber is not None):
+                continue
+
+            chunk = await asyncio.get_event_loop().run_in_executor(
+                None, mic.get_chunk, 0.1
+            )
             if chunk is None:
-                await asyncio.sleep(0.01)
                 continue
 
             chunk_accumulator.append(chunk)
             accumulated_samples += len(chunk)
-
             if accumulated_samples < target_samples:
                 continue
 
@@ -1493,87 +1789,63 @@ async def run_live_mic_detection(
             chunk_accumulator = []
             accumulated_samples = 0
 
-            transcript = transcriber.transcribe(audio, sample_rate=16_000).strip()
+            transcript = await asyncio.get_event_loop().run_in_executor(
+                None, transcriber.transcribe, audio, 16_000
+            )
+            transcript = transcript.strip()
             if not transcript:
                 continue
 
-            for sentence in splitter.feed(transcript):
-                t0 = time.perf_counter()
-                fraud_score, features = engine.analyze_sentence(sentence)
-                ema_score = engine.accumulator.update(fraud_score)
-                alert = engine.alert_engine.evaluate(ema_score, features)
-                inference_ms = (time.perf_counter() - t0) * 1000.0
-
-                await websocket.send_json(
-                    {
-                        "type": "sentence",
-                        "index": sentence_index,
-                        "text": sentence,
-                        "raw_score": round(fraud_score, 4),
-                        "ema_score": round(ema_score, 4),
-                        "features": {
-                            k: round(v, 4) if isinstance(v, float) else int(v)
-                            for k, v in features.items()
-                        },
-                        "alert": {
-                            "should_alert": alert.should_alert,
-                            "risk_level": alert.risk_level.value,
-                            "reasons": alert.reasons,
-                        },
-                        "elapsed_seconds": round(time.time() - call_start_time, 1),
-                        "inference_ms": round(inference_ms, 2),
-                        "timestamp": time.time(),
-                    }
+            for sentence in splitter.feed(transcript) or [transcript]:
+                clean = sentence.strip()
+                if not clean:
+                    continue
+                await _score_and_emit_turn(
+                    websocket,
+                    engine,
+                    accumulator,
+                    clean,
+                    speaker="scammer",
+                    index=sentence_index,
+                    call_start_time=call_start_time,
+                    ui_lang=ui_lang,
+                    update_ema=True,
                 )
                 sentence_index += 1
 
         leftover = splitter.flush()
-        if leftover:
-            t0 = time.perf_counter()
-            fraud_score, features = engine.analyze_sentence(leftover)
-            ema_score = engine.accumulator.update(fraud_score)
-            alert = engine.alert_engine.evaluate(ema_score, features)
-            inference_ms = (time.perf_counter() - t0) * 1000.0
-            await websocket.send_json(
-                {
-                    "type": "sentence",
-                    "index": sentence_index,
-                    "text": leftover,
-                    "raw_score": round(fraud_score, 4),
-                    "ema_score": round(ema_score, 4),
-                    "features": {
-                        k: round(v, 4) if isinstance(v, float) else int(v)
-                        for k, v in features.items()
-                    },
-                    "alert": {
-                        "should_alert": alert.should_alert,
-                        "risk_level": alert.risk_level.value,
-                        "reasons": alert.reasons,
-                    },
-                    "elapsed_seconds": round(time.time() - call_start_time, 1),
-                    "inference_ms": round(inference_ms, 2),
-                    "timestamp": time.time(),
-                }
+        if leftover and leftover.strip():
+            await _score_and_emit_turn(
+                websocket,
+                engine,
+                accumulator,
+                leftover.strip(),
+                speaker="scammer",
+                index=sentence_index,
+                call_start_time=call_start_time,
+                ui_lang=ui_lang,
+                update_ema=True,
             )
             sentence_index += 1
 
         await websocket.send_json(
             {
                 "type": "call_end",
-                "final_score": round(engine.accumulator.current_score, 4),
-                "peak_score": round(engine.accumulator.peak_score, 4),
-                "mean_score": round(engine.accumulator.mean_score, 4),
+                "final_score": round(accumulator.current_score, 4),
+                "peak_score": round(accumulator.peak_score, 4),
+                "mean_score": round(accumulator.mean_score, 4),
                 "total_sentences": sentence_index,
                 "duration_seconds": round(time.time() - call_start_time, 1),
                 "timestamp": time.time(),
             }
         )
     finally:
-        mic.stop()
+        if mic is not None:
+            mic.stop()
 
 
 # ---------------------------------------------------------------------------
-# WebSocket: live microphone fraud detection
+# WebSocket: live microphone fraud detection (/ws/call/live alias)
 # ---------------------------------------------------------------------------
 
 _LIVE_MIC_BUFFER_DURATION = 5.0
@@ -1581,200 +1853,36 @@ _LIVE_MIC_BUFFER_DURATION = 5.0
 
 @app.websocket("/ws/call/live")
 async def live_mic_detection(websocket: WebSocket):
-    """WebSocket endpoint for live microphone fraud detection."""
+    """WebSocket endpoint for live microphone fraud detection (Browser STT + Server Whisper)."""
     await websocket.accept()
     active_connections.append(websocket)
 
-    mic = None
     try:
-        try:
-            try:
-                from live_mic import LiveMicCapture
-            except ImportError:
-                from demo.backend.live_mic import LiveMicCapture
-        except ImportError as e:
-            await websocket.send_json({
-                "type": "error",
-                "message": f"Missing dependency for live mic: {e}",
-                "timestamp": time.time(),
-            })
-            return
-
-        try:
-            from sentinel_edge.audio.transcriber import Transcriber
-        except ImportError as e:
-            await websocket.send_json({
-                "type": "error",
-                "message": f"Missing dependency for transcription: {e}",
-                "timestamp": time.time(),
-            })
-            return
-
-        mic = LiveMicCapture(sample_rate=16000)
-        transcriber = Transcriber(model_name="tiny.en")
-
-        if not transcriber.is_loaded:
-            await websocket.send_json({
-                "type": "status",
-                "message": "Loading Whisper model (may download on first use)...",
-                "timestamp": time.time(),
-            })
-
-        try:
-            transcriber.load()
-        except Exception as e:
-            await websocket.send_json({
-                "type": "error",
-                "message": (
-                    f"Failed to load Whisper model: {e}. "
-                    "Install with: pip install openai-whisper"
-                ),
-                "timestamp": time.time(),
-            })
-            return
-
-        from sentinel_edge.features.handcrafted import extract_handcrafted_features
-        from sentinel_edge.features.feature_pipeline import FeaturePipeline
-        from sentinel_edge.classifier.xgb_classifier import FraudClassifier as XGBFraudClassifier
-        from sentinel_edge.classifier.score_accumulator import ScoreAccumulator
-        from sentinel_edge.classifier.alert_engine import AlertEngine
-
-        accumulator = ScoreAccumulator(alpha=0.3)
-        alert_engine = AlertEngine()
-
-        _model_path = os.path.join(_PROJECT_ROOT, "models", "call_fraud_xgb.json")
-        _tfidf_path = os.path.join(_PROJECT_ROOT, "models", "tfidf_call_vectorizer.pkl")
-        if not (os.path.exists(_model_path) and os.path.exists(_tfidf_path)):
-            await websocket.send_json({
-                "type": "error",
-                "message": (
-                    "Trained model not found. The demo requires "
-                    "models/call_fraud_xgb.json and "
-                    "models/tfidf_call_vectorizer.pkl. Run the training "
-                    "pipeline before launching the demo."
-                ),
-                "timestamp": time.time(),
-            })
-            return
-        _classifier = XGBFraudClassifier(_model_path)
-        _pipeline = FeaturePipeline(_tfidf_path)
-
-        try:
-            mic.start()
-        except ImportError as e:
-            await websocket.send_json({
-                "type": "error",
-                "message": str(e),
-                "timestamp": time.time(),
-            })
-            return
-        except Exception as e:
-            await websocket.send_json({
-                "type": "error",
-                "message": f"Failed to start microphone: {e}",
-                "timestamp": time.time(),
-            })
-            return
+        ui_lang = websocket.query_params.get("lang") or "vi"
+        input_device = _parse_input_device_query(
+            websocket.query_params.get("input_device")
+        )
+        server_mic = websocket.query_params.get("server_mic") == "1"
 
         await websocket.send_json({
             "type": "call_start",
-            "caller": "Live Microphone",
-            "caller_name": "Live Input",
-            "description": "Live Microphone Analysis",
+            "caller": "Micro trực tiếp (STT)" if ui_lang == "vi" else "Live Microphone",
+            "caller_name": "Micro Trên Thiết Bị" if ui_lang == "vi" else "Live Input",
+            "description": (
+                "Phân tích giọng nói trực tiếp (Tiếng Việt & Tiếng Anh)"
+                if ui_lang == "vi"
+                else "Live Microphone Analysis"
+            ),
+            "language": ui_lang,
             "timestamp": time.time(),
         })
 
-        call_start_time = time.time()
-        sentence_index = 0
-        audio_buffer: list[np.ndarray] = []
-        buffered_seconds = 0.0
-
-        while True:
-            try:
-                msg = await asyncio.wait_for(
-                    websocket.receive_text(), timeout=0.05
-                )
-                data = json.loads(msg)
-                if data.get("action") in ("stop", "block"):
-                    if data.get("action") == "block":
-                        await websocket.send_json({
-                            "type": "call_blocked",
-                            "timestamp": time.time(),
-                        })
-                    break
-            except asyncio.TimeoutError:
-                pass
-            except json.JSONDecodeError:
-                pass
-
-            chunk = await asyncio.get_event_loop().run_in_executor(
-                None, mic.get_chunk, 0.1
-            )
-            if chunk is not None:
-                audio_buffer.append(chunk)
-                buffered_seconds += len(chunk) / mic.sample_rate
-
-            if buffered_seconds >= _LIVE_MIC_BUFFER_DURATION and audio_buffer:
-                audio_segment = np.concatenate(audio_buffer)
-                audio_buffer.clear()
-                buffered_seconds = 0.0
-
-                transcript = await asyncio.get_event_loop().run_in_executor(
-                    None, transcriber.transcribe, audio_segment, 16000
-                )
-
-                if not transcript.strip():
-                    continue
-
-                sentences = _split_sentences(transcript)
-
-                for sentence in sentences:
-                    sentence = sentence.strip()
-                    if not sentence:
-                        continue
-
-                    features = extract_handcrafted_features(sentence)
-
-                    t0 = time.perf_counter()
-                    feature_vec = _pipeline.extract(sentence)
-                    fraud_score = _classifier.predict_proba(feature_vec)
-                    _inference_ms = (time.perf_counter() - t0) * 1000
-
-                    ema_score = accumulator.update(fraud_score)
-                    alert = alert_engine.evaluate(ema_score, features)
-                    elapsed = time.time() - call_start_time
-
-                    await websocket.send_json({
-                        "type": "sentence",
-                        "index": sentence_index,
-                        "text": sentence,
-                        "raw_score": round(fraud_score, 4),
-                        "ema_score": round(ema_score, 4),
-                        "features": {
-                            k: round(v, 4) if isinstance(v, float) else int(v)
-                            for k, v in features.items()
-                        },
-                        "alert": {
-                            "should_alert": alert.should_alert,
-                            "risk_level": alert.risk_level.value,
-                            "reasons": alert.reasons,
-                        },
-                        "elapsed_seconds": round(elapsed, 1),
-                        "inference_ms": round(_inference_ms, 1),
-                        "timestamp": time.time(),
-                    })
-                    sentence_index += 1
-
-        await websocket.send_json({
-            "type": "call_end",
-            "final_score": round(accumulator.current_score, 4),
-            "peak_score": round(accumulator.peak_score, 4),
-            "mean_score": round(accumulator.mean_score, 4),
-            "total_sentences": sentence_index,
-            "duration_seconds": round(time.time() - call_start_time, 1),
-            "timestamp": time.time(),
-        })
-
+        await run_live_mic_detection(
+            websocket,
+            input_device=input_device,
+            ui_lang=ui_lang,
+            use_server_mic=server_mic,
+        )
     except WebSocketDisconnect:
         pass
     except Exception as exc:
@@ -1787,8 +1895,6 @@ async def live_mic_detection(websocket: WebSocket):
         except Exception:
             pass
     finally:
-        if mic is not None and mic.is_running:
-            mic.stop()
         if websocket in active_connections:
             active_connections.remove(websocket)
 

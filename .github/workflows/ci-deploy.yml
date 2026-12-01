@@ -1,0 +1,51 @@
+name: CI & Deploy Verification
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  verify-fullstack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y libsodium-dev
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Smoke test VIETSCAM-LITE Backend & AI Engine
+        run: |
+          python -c "
+          from fastapi.testclient import TestClient
+          from deploy_server import app
+          client = TestClient(app)
+          r_health = client.get('/api/health')
+          assert r_health.status_code == 200, r_health.text
+          r_detect = client.post('/api/v1/detect', json={'text': 'Tôi là cán bộ Công an Bộ Công an yêu cầu chuyển tiền để điều tra ngay lập tức.'})
+          assert r_detect.status_code == 200, r_detect.text
+          data = r_detect.json()
+          print('Detection test passed:', data['risk_level'], data['risk_score'])
+          assert data['is_scam'] is True
+          "
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Build React Frontend
+        working-directory: demo/frontend
+        run: |
+          npm install
+          npm run build

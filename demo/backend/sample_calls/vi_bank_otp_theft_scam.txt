@@ -1,0 +1,9 @@
+Xin chào quý khách, đây là cuộc gọi tự động từ bộ phận an ninh bảo mật ngân hàng số Vietcombank.
+Hệ thống phát hiện tài khoản của quý khách vừa phát sinh giao dịch chuyển khoản bất thường số tiền 25 triệu đồng tại thiết bị lạ.
+Giao dịch đang ở trạng thái chờ duyệt và tài khoản của quý khách sẽ bị khóa vĩnh viễn trong vòng 60 giây nếu không được xác thực.
+Để hủy lệnh chuyển tiền gian lận này ngay lập tức, quý khách vui lòng xác nhận danh tính với nhân viên hỗ trợ.
+Quý khách vui lòng cung cấp số thẻ Căn cước công dân và 16 số in trên mặt trước thẻ ATM.
+Hệ thống vừa gửi một mã xác thực OTP gồm 6 chữ số về số điện thoại của quý khách qua tin nhắn SMS.
+Đề nghị quý khách đọc to rõ ràng 6 chữ số mã OTP cho nhân viên để chúng tôi nhập vào hệ thống hủy giao dịch ngay.
+Tuyệt đối không đăng nhập vào ứng dụng trong lúc nhân viên đang xử lý lệnh khôi phục tài khoản.
+Nếu quý khách chậm trễ đọc mã OTP, số tiền 25 triệu đồng sẽ bị trừ khỏi tài khoản và ngân hàng không chịu trách nhiệm bồi hoàn.

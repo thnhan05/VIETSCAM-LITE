@@ -1,0 +1,16 @@
+.git
+.gitignore
+.github
+__pycache__/
+*.py[cod]
+*.log
+.DS_Store
+.venv/
+venv/
+env/
+demo/frontend/node_modules/
+demo/frontend/dist/
+static/
+model_store/
+.env
+.env.*

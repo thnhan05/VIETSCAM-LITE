@@ -1,0 +1,15 @@
+# Render.com Blueprint (1-Click Deploy from GitHub)
+# https://render.com/docs/blueprint-spec
+
+services:
+  - type: web
+    name: vietscam-lite-momo
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: PORT
+        value: 10000
+      - key: PYTHONUNBUFFERED
+        value: "1"

@@ -89,12 +89,16 @@ function getCallIcon(callType: string) {
     case 'bank_fraud':
     case 'vi_police_investigation':
     case 'vi_bank_otp_theft':
+    case 'vi_ewallet_lock':
+    case 'vi_vneid_fake_app':
+    case 'vi_relative_deepfake':
     case 'vi_delivery_customs':
     case 'vi_investment_forex':
     case 'vi_job_offer':
       return <AlertTriangle className="w-4 h-4" />
     case 'legitimate':
     case 'vi_legitimate':
+    case 'vi_legitimate_delivery':
       return <Shield className="w-4 h-4" />
     default:
       return <Phone className="w-4 h-4" />
@@ -106,16 +110,20 @@ function getCallIconColor(callType: string): string {
     case 'irs_scam':
     case 'vi_police_investigation':
     case 'vi_bank_otp_theft':
+    case 'vi_ewallet_lock':
+    case 'vi_vneid_fake_app':
       return 'text-rose-600 bg-rose-50 border border-rose-200'
     case 'tech_support':
     case 'vi_delivery_customs':
     case 'vi_investment_forex':
+    case 'vi_relative_deepfake':
       return 'text-orange-600 bg-orange-50 border border-orange-200'
     case 'bank_fraud':
     case 'vi_job_offer':
       return 'text-amber-600 bg-amber-50 border border-amber-200'
     case 'legitimate':
     case 'vi_legitimate':
+    case 'vi_legitimate_delivery':
       return 'text-emerald-600 bg-emerald-50 border border-emerald-200'
     default:
       return 'text-slate-600 bg-slate-100 border border-slate-200'

@@ -6,9 +6,11 @@ interface DemoControlsProps {
   onSelectCall: (callId: string) => void
   onStartLiveMic: () => void
   onToggleMic: () => void
+  onToggleAutoStt: () => void
   onSelectMicDevice: (deviceValue: string) => void
   isCallActive: boolean
   isMicActive: boolean
+  autoSttReply: boolean
   selectedMicDevice: string
   micDevices: Array<{ value: string; label: string }>
   availableCalls: Array<{ id: string; description: string }>
@@ -25,6 +27,14 @@ const callIcons: Record<string, { icon: React.ReactNode; color: string }> = {
     icon: <AlertTriangle className="w-4 h-4 text-amber-600" />,
     color: 'hover:bg-amber-50/80 hover:border-amber-300 border-slate-200 bg-white',
   },
+  vi_ewallet_lock: {
+    icon: <ShieldAlert className="w-4 h-4 text-rose-600" />,
+    color: 'hover:bg-rose-50/80 hover:border-rose-300 border-slate-200 bg-white',
+  },
+  vi_vneid_fake_app: {
+    icon: <ShieldAlert className="w-4 h-4 text-rose-600" />,
+    color: 'hover:bg-rose-50/80 hover:border-rose-300 border-slate-200 bg-white',
+  },
   vi_delivery_customs: {
     icon: <AlertTriangle className="w-4 h-4 text-orange-600" />,
     color: 'hover:bg-orange-50/80 hover:border-orange-300 border-slate-200 bg-white',
@@ -37,7 +47,15 @@ const callIcons: Record<string, { icon: React.ReactNode; color: string }> = {
     icon: <AlertTriangle className="w-4 h-4 text-purple-600" />,
     color: 'hover:bg-purple-50/80 hover:border-purple-300 border-slate-200 bg-white',
   },
+  vi_relative_deepfake: {
+    icon: <AlertTriangle className="w-4 h-4 text-pink-600" />,
+    color: 'hover:bg-pink-50/80 hover:border-pink-300 border-slate-200 bg-white',
+  },
   vi_legitimate: {
+    icon: <Shield className="w-4 h-4 text-emerald-600" />,
+    color: 'hover:bg-emerald-50/80 hover:border-emerald-300 border-slate-200 bg-white',
+  },
+  vi_legitimate_delivery: {
     icon: <Shield className="w-4 h-4 text-emerald-600" />,
     color: 'hover:bg-emerald-50/80 hover:border-emerald-300 border-slate-200 bg-white',
   },
@@ -83,9 +101,11 @@ export default function DemoControls({
   onSelectCall,
   onStartLiveMic,
   onToggleMic,
+  onToggleAutoStt,
   onSelectMicDevice,
   isCallActive,
   isMicActive,
+  autoSttReply,
   selectedMicDevice,
   micDevices,
   availableCalls,
@@ -197,7 +217,7 @@ export default function DemoControls({
                 icon: <Play className="w-4 h-4 text-indigo-600" />,
                 color: 'hover:bg-indigo-50/80 hover:border-indigo-300 border-slate-200 bg-white',
               }
-              const isLegit = call.id === 'legitimate' || call.id === 'vi_legitimate'
+              const isLegit = call.id === 'legitimate' || call.id === 'vi_legitimate' || call.id === 'vi_legitimate_delivery'
               const isCallVi = call.id.startsWith('vi_')
               const displayDesc = localizeCallDescription(call.id, call.description, isVi)
 
@@ -268,12 +288,29 @@ export default function DemoControls({
           <span className={`text-[11px] leading-relaxed ${isMicActive ? 'text-indigo-700 font-medium' : 'text-slate-500'}`}>
             {isVi
               ? (isMicActive
-                  ? 'Khi bật: Sau mỗi câu của kẻ lừa đảo, Micro trình duyệt tự động thu âm & nhận diện Tiếng Việt (hoặc bạn gõ phản hồi), AI sẽ đối đáp trực tiếp!'
-                  : 'Chế độ tự động: Hệ thống tự phát các lượt thoại mẫu. Bạn vẫn có thể bấm nút Nói / Nhắn tin trả lời bất kỳ lúc nào.')
+                  ? 'Khi bật: Bạn và AI có thể đối thoại liên tiếp nhiều lượt theo đúng kịch bản bằng giọng nói (Micro STT) hoặc nhập văn bản.'
+                  : 'Chế độ nghe tự động: Phát tuần tự các lượt thoại (vẫn có thể nhắn/nói chen bất kỳ lúc nào).')
               : (isMicActive
-                  ? 'Active: Browser STT listens after each caller line so you can talk back in real time.'
-                  : 'Auto playback: Replays scenario lines automatically. You can still speak or reply anytime.')}
+                  ? 'Active: Continuous multi-turn 2-way conversation via Browser STT or text replies.'
+                  : 'Auto playback: Replays scenario lines sequentially (you can still reply anytime).')}
           </span>
+
+          {/* Auto-listen after TTS toggle */}
+          {sttSupported && (
+            <label className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[11px] text-slate-700 font-semibold cursor-pointer select-none shadow-2xs">
+              <input
+                type="checkbox"
+                checked={autoSttReply}
+                onChange={onToggleAutoStt}
+                className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+              />
+              <span>
+                {isVi
+                  ? 'Tự động bật Micro (STT) sau mỗi câu đối phương nói'
+                  : 'Auto-open Mic (STT) after each caller sentence'}
+              </span>
+            </label>
+          )}
 
           {/* Dedicated Live Mic STT Monitoring Button */}
           <button

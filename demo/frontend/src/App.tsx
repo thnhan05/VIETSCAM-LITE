@@ -19,6 +19,7 @@ import {
   localizeCallerName,
   localizeFeatureName,
   localizeTacticName,
+  getQuickReplyChips,
 } from './utils/i18n'
 
 // -------- Sample call scripts --------
@@ -210,6 +211,36 @@ const SAMPLE_CALLS: Record<string, { description: string; lines: ScriptLine[] }>
       { text: "Chi phí khám sẽ thanh toán trực tiếp tại quầy sau khi bác sĩ khám xong ạ.", score: 0.03, features: {} },
     ],
   },
+  vi_ewallet_lock: {
+    description: 'Giả danh CSKH dọa khóa Ví đòi OTP (VN)',
+    lines: [
+      { text: "Chào anh, em là nhân viên tổng đài chăm sóc khách hàng Ví điện tử quốc gia.", score: 0.25, features: { impersonation_count: 1 } },
+      { text: "Hệ thống bảo mật vừa phát hiện ví điện tử của anh bị đăng nhập trái phép chuẩn bị rút 15 triệu đồng.", score: 0.72, features: { fear_induction: 0.8, financial_count: 2 } },
+      { text: "Để em gửi lệnh hủy giao dịch khẩn cấp, anh đọc giúp em mã OTP 6 số vừa gửi về điện thoại nhé.", score: 0.94, features: { has_account_ref: 1.0, urgency_count: 2 } },
+    ],
+  },
+  vi_vneid_fake_app: {
+    description: 'Dụ cài App VNeID giả mạo chiếm quyền (VN)',
+    lines: [
+      { text: "Chào anh, tôi là Trung úy Trần Minh Tuấn, Cảnh sát khu vực công an phường.", score: 0.30, features: { impersonation_count: 1 } },
+      { text: "Hồ sơ định danh VNeID của anh bị thiếu thông tin, nếu không cập nhật hôm nay sẽ bị tạm khóa mã số định danh.", score: 0.74, features: { urgency_count: 2, has_threat: 0.8 } },
+      { text: "Anh tải tệp APK ứng dụng Dịch Vụ Công em gửi qua Zalo và cấp quyền trợ năng để đồng bộ ngay nhé.", score: 0.92, features: { remote_access: 1.0, action_count: 2 } },
+    ],
+  },
+  vi_relative_deepfake: {
+    description: 'Giả danh người thân cấp cứu chuyển tiền gấp (VN)',
+    lines: [
+      { text: "Alo bố ơi, mẹ ơi, con vừa bị va quẹt xe ở ngã tư phải mượn tạm số lạ gọi về nhà!", score: 0.42, features: { fear_induction: 0.8, urgency_count: 1 } },
+      { text: "Bố mẹ chuyển khoản ngay 20 triệu đồng vào số tài khoản bác sĩ trực cấp cứu con vừa nhắn qua Zalo nhé!", score: 0.93, features: { financial_count: 2, urgency_count: 2 } },
+    ],
+  },
+  vi_legitimate_delivery: {
+    description: 'Shipper giao hàng COD hợp pháp (VN)',
+    lines: [
+      { text: "Dạ em chào anh Minh, em là shipper bên Giao Hàng Tiết Kiệm gọi giao đơn hàng sách vở từ nhà sách Phương Nam ạ.", score: 0.02, features: {} },
+      { text: "Khoảng 15 phút nữa em ghé cổng chung cư giao tận tay rồi anh kiểm tra hàng xong mới thanh toán 185 nghìn đồng nhé.", score: 0.03, features: {} },
+    ],
+  },
 }
 
 const FALLBACK_AVAILABLE_CALLS: AvailableCall[] = Object.entries(SAMPLE_CALLS).map(([id, call]) => ({
@@ -239,7 +270,8 @@ interface AudioDevice {
 export default function App() {
   const [activeTab, setActiveTab] = useState<Tab>('detection')
   const [isCallActive, setIsCallActive] = useState(false)
-  const [isMicActive, setIsMicActive] = useState(false)
+  const [isMicActive, setIsMicActive] = useState(true)
+  const [autoSttReply, setAutoSttReply] = useState(false)
   const [callDuration, setCallDuration] = useState(0)
   const [currentCallId, setCurrentCallId] = useState<string | null>(null)
   const [sentences, setSentences] = useState<Array<{ text: string; score: number; index: number }>>([])
@@ -275,6 +307,13 @@ export default function App() {
 
   const durationRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const audioPlayerRef = useRef<HTMLAudioElement | null>(null)
+  const sendRef = useRef<(data: any) => void>(() => {})
+  const autoSttTriggerRef = useRef<() => void>(() => {})
+  const autoSttReplyRef = useRef(autoSttReply)
+
+  useEffect(() => {
+    autoSttReplyRef.current = autoSttReply
+  }, [autoSttReply])
 
   const stopAllAudio = useCallback(() => {
     if (audioPlayerRef.current) {
@@ -307,6 +346,10 @@ export default function App() {
       window.speechSynthesis.cancel()
     }
 
+    const notifyTtsFinished = () => {
+      sendRef.current({ action: 'tts_finished' })
+    }
+
     // 1. Prioritize playing authentic, natural audio from our backend TTS endpoint
     const audioUrl = `/api/tts?text=${encodeURIComponent(text.trim())}&lang=${targetLang}`
     const audio = new Audio(audioUrl)
@@ -316,6 +359,7 @@ export default function App() {
       if (audioPlayerRef.current === audio) {
         audioPlayerRef.current = null
       }
+      notifyTtsFinished()
     }
 
     const playPromise = audio.play()
@@ -343,7 +387,10 @@ export default function App() {
               utterance.voice = viVoice
             }
           }
+          utterance.onend = () => notifyTtsFinished()
           window.speechSynthesis.speak(utterance)
+        } else {
+          notifyTtsFinished()
         }
       })
     }
@@ -460,6 +507,11 @@ export default function App() {
             index: prev.length,
           },
         ])
+        if (autoSttReplyRef.current) {
+          window.setTimeout(() => {
+            autoSttTriggerRef.current()
+          }, 150)
+        }
         return
       }
 
@@ -565,6 +617,19 @@ export default function App() {
     stopAllAudio()
     startSttListening(sttLang)
   }, [isSttListening, startSttListening, stopAllAudio, stopSttListening, sttLang])
+
+  useEffect(() => {
+    sendRef.current = send
+  }, [send])
+
+  useEffect(() => {
+    autoSttTriggerRef.current = () => {
+      if (isCallActive && !isSttListening) {
+        stopAllAudio()
+        startSttListening(sttLang)
+      }
+    }
+  }, [isCallActive, isSttListening, startSttListening, stopAllAudio, sttLang])
 
   const sendUserReplyText = useCallback(
     (textToSend?: string) => {
@@ -1054,9 +1119,11 @@ export default function App() {
               onSelectCall={startCall}
               onStartLiveMic={startLiveMicSession}
               onToggleMic={() => setIsMicActive(!isMicActive)}
+              onToggleAutoStt={() => setAutoSttReply(!autoSttReply)}
               onSelectMicDevice={setSelectedInputDevice}
               isCallActive={isCallActive}
               isMicActive={isMicActive}
+              autoSttReply={autoSttReply}
               selectedMicDevice={selectedInputDevice}
               micDevices={audioDevices.map(d => ({ value: String(d.index), label: `${d.index}: ${d.name}` }))}
               availableCalls={availableCalls}
@@ -1216,6 +1283,15 @@ export default function App() {
                       </div>
 
                       <div className="flex items-center gap-2 flex-shrink-0">
+                        {currentCallId !== 'live_mic' && waitingForUserReply && (
+                          <button
+                            type="button"
+                            onClick={() => send({ action: 'skip_turn' })}
+                            className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition"
+                          >
+                            {isVi ? '⏭️ Tiếp tục câu sau' : '⏭️ Next Turn'}
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={handleToggleBrowserStt}
@@ -1247,7 +1323,7 @@ export default function App() {
                         onChange={(e) => setUserReplyDraft(e.target.value)}
                         placeholder={
                           isVi
-                            ? 'Nhập câu trả lời của bạn (ví dụ: Anh tên gì, ở đơn vị nào? Tôi không đọc mã OTP đâu)...'
+                            ? 'Nhập câu trả lời của bạn để đối thoại liên tiếp với người gọi...'
                             : 'Type your spoken response to the caller...'
                         }
                         className="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
@@ -1262,22 +1338,10 @@ export default function App() {
                       </button>
                     </form>
 
-                    {/* Quick reply chips for instant interaction */}
+                    {/* Scenario-specific quick reply chips for instant 2-way conversation */}
                     {currentCallId !== 'live_mic' && (
                       <div className="mt-2.5 flex flex-wrap gap-1.5">
-                        {(isVi
-                          ? [
-                              'Anh tên gì, ở đơn vị nào?',
-                              'Tại sao tài khoản của tôi lại bị khóa?',
-                              'Tôi không đọc mã OTP và không chuyển tiền đâu!',
-                              'Để tôi trực tiếp ra công an phường xác minh.',
-                            ]
-                          : [
-                              'What is your badge number and office?',
-                              'Why is my account suspended?',
-                              'I refuse to share any OTP or transfer money.',
-                            ]
-                        ).map((chip) => (
+                        {getQuickReplyChips(currentCallId, isVi).map((chip) => (
                           <button
                             key={chip}
                             type="button"

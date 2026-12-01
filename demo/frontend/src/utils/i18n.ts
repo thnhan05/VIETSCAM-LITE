@@ -84,7 +84,11 @@ const CALL_DESC_VI_MAP: Record<string, string> = {
   vi_delivery_customs: 'Lừa đảo bưu kiện hải quan (Tiếng Việt)',
   vi_investment_forex: 'Lừa đảo đầu tư siêu lợi nhuận (Tiếng Việt)',
   vi_job_offer: 'Tuyển CTV việc nhẹ nộp cọc (Tiếng Việt)',
+  vi_ewallet_lock: 'Giả danh CSKH dọa khóa Ví đòi OTP (Tiếng Việt)',
+  vi_vneid_fake_app: 'Dụ cài App VNeID giả mạo chiếm quyền (Tiếng Việt)',
+  vi_relative_deepfake: 'Giả danh người thân cấp cứu chuyển tiền gấp',
   vi_legitimate: 'Cuộc gọi hẹn nha khoa hợp pháp (Tiếng Việt)',
+  vi_legitimate_delivery: 'Shipper giao hàng COD hợp pháp (Tiếng Việt)',
 }
 
 const CALLER_NAME_VI_MAP: Record<string, string> = {
@@ -99,6 +103,89 @@ const CALLER_NAME_VI_MAP: Record<string, string> = {
   'Amazon Support': 'Hỗ Trợ Amazon (Giả mạo)',
   'Utility Company': 'Tổng Đài Điện Lực (Giả mạo)',
   'National Sweepstakes': 'Ban Tổ Chức Trúng Thưởng (Giả mạo)',
+}
+
+export function getQuickReplyChips(callId: string | null, isVi: boolean): string[] {
+  if (!isVi) {
+    if (callId === 'legitimate') {
+      return ['Yes, next Tuesday works for me.', 'Thank you, I will bring my ID.']
+    }
+    return [
+      'What is your badge number and office?',
+      'Why is my account flagged?',
+      'I will not share OTP or transfer money.',
+    ]
+  }
+
+  switch (callId) {
+    case 'vi_police_investigation':
+      return [
+        'Anh tên gì, số hiệu công an và đơn vị nào?',
+        'Tại sao tôi lại liên quan đường dây rửa tiền?',
+        'Tôi không chuyển tiền đâu, để tôi ra công an phường xác minh.',
+        'Sao anh lại cấm tôi kể với người nhà?',
+      ]
+    case 'vi_bank_otp_theft':
+      return [
+        'Anh ở tổng đài ngân hàng nào, mã nhân viên là gì?',
+        'Tại sao ngân hàng lại hỏi mã Smart OTP của khách?',
+        'Tôi không đọc mã OTP đâu, để tôi tự ra quầy ngân hàng kiểm tra.',
+      ]
+    case 'vi_ewallet_lock':
+      return [
+        'Ví của tôi vẫn đăng nhập bình thường mà?',
+        'Tại sao lại cần đọc mã OTP để hủy giao dịch?',
+        'Tôi không bấm link lạ và không đọc mã xác thực đâu.',
+      ]
+    case 'vi_vneid_fake_app':
+      return [
+        'Tại sao cập nhật VNeID lại phải tải file APK qua Zalo?',
+        'Tôi tự ra công an phường cập nhật trực tiếp nhé.',
+        'Tôi không cài ứng dụng ngoài CH Play đâu.',
+      ]
+    case 'vi_delivery_customs':
+      return [
+        'Kiện hàng nào mà có chất cấm, tôi đâu có đặt?',
+        'Tôi tự đến bưu cục kiểm tra trực tiếp nhé.',
+        'Sao lại phải chuyển 15 triệu phí bảo lãnh trước?',
+      ]
+    case 'vi_investment_forex':
+      return [
+        'Làm gì có sàn nào cam kết lãi 30% mỗi ngày?',
+        'Tôi muốn rút tiền gốc ra trước rồi mới tính tiếp.',
+        'Tôi không nạp thêm tiền xác minh VIP đâu.',
+      ]
+    case 'vi_job_offer':
+      return [
+        'Sao làm cộng tác viên lại phải ứng tiền cọc trước?',
+        'Trả lại tôi tiền đơn trước đi đã, tôi không nạp 15 triệu đâu.',
+        'Nếu tôi dừng làm ngay bây giờ thì sao?',
+      ]
+    case 'vi_relative_deepfake':
+      return [
+        'Đợi chút để bố mẹ gọi lại số cũ hoặc gọi video kiểm tra nhé.',
+        'Con đang nằm ở bệnh viện Chợ Rẫy khoa nào, bác sĩ tên gì?',
+        'Bố mẹ sẽ đến tận bệnh viện đóng viện phí chứ không chuyển khoản lạ.',
+      ]
+    case 'vi_legitimate':
+      return [
+        'Vâng đúng rồi, 9 giờ sáng mai tôi có mặt nhé.',
+        'Chi phí khám thanh toán tại quầy phải không bạn?',
+        'Nếu tôi muốn dời lịch sang buổi chiều có được không?',
+      ]
+    case 'vi_legitimate_delivery':
+      return [
+        'Đơn hàng 185 nghìn đúng không, lát bạn cứ giao tới cổng chung cư nhé.',
+        'Mình đang bận họp, bạn gửi giúp ở quầy lễ tân nhé.',
+        'Tới nơi cho mình kiểm tra sách trước khi quét mã thanh toán nhé.',
+      ]
+    default:
+      return [
+        'Anh tên gì, ở đơn vị nào?',
+        'Tôi không đọc mã OTP và không chuyển tiền đâu!',
+        'Để tôi tự gọi tổng đài chính thức xác minh lại.',
+      ]
+  }
 }
 
 export function localizeFeatureName(rawKey: string, isVi: boolean): string {

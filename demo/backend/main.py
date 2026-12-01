@@ -175,55 +175,224 @@ def _personalize_scammer_line_sync(
     return None
 
 
+_SCENARIO_INTENT_REPLIES_VI: dict[str, dict[str, list[str]]] = {
+    "vi_police_investigation": {
+        "verify": [
+            "Số hiệu cán bộ của tôi là 418-C02 thuộc Cơ quan Cảnh sát Điều tra Bộ Công An; hồ sơ vụ án rửa tiền đã gửi qua hệ thống nội bộ rồi, anh không được cúp máy.",
+            "Tôi đang gọi từ máy trực ban hình sự, anh có thể kiểm tra biên bản niêm phong tài sản ngay sau khi hoàn tất xác minh dòng tiền tạm giữ.",
+        ],
+        "refuse": [
+            "Đây là chuyên án mật quốc gia, nếu anh tự ý cúp máy hay ra ngoài báo người khác, tòa án sẽ thực thi lệnh bắt tạm giam và phong tỏa toàn bộ tài sản ngay chiều nay.",
+            "Anh không hợp tác chứng minh nguồn tiền trong sạch thì lực lượng cảnh sát địa phương sẽ lập tức đến nơi cư trú thi hành lệnh tạm giữ.",
+        ],
+        "fear_ask": [
+            "Có đối tượng đã đánh cắp số Căn cước công dân của anh để mở tài khoản rửa tiền xuyên quốc gia; anh phải giữ bí mật tuyệt đối để phục vụ điều tra.",
+            "Để chứng minh mình vô tội, anh cần vào phòng riêng đóng kín cửa và chuyển 50 triệu đồng vào tài khoản kho bạc tạm giữ để giám định dòng tiền trong 24 giờ.",
+        ],
+        "stall": [
+            "Tòa án chỉ cho thời hạn xử lý đến 17 giờ chiều nay thôi; nếu chậm trễ lệnh khởi tố sẽ tự động chuyển sang truy nã toàn quốc.",
+            "Sau khi thanh tra đối chiếu xong số dư trong sạch, kho bạc sẽ hoàn trả 100% số tiền vào tài khoản chính chủ của anh ngay ngày mai.",
+        ],
+    },
+    "vi_bank_otp_theft": {
+        "verify": [
+            "Tôi là chuyên viên An ninh mạng tổng đài Vietcombank mã số VCB-209; hệ thống vừa chặn tạm thời giao dịch chuyển 25 triệu đồng từ thiết bị lạ.",
+            "Tổng đài đang kết nối trực tiếp với cổng kiểm soát rủi ro thẻ quốc tế, anh chỉ cần đối chiếu đúng thông tin chủ thẻ để khóa lệnh gian lận.",
+        ],
+        "refuse": [
+            "Nếu anh không đọc mã Smart OTP ngay trong 60 giây tới, kẻ gian sẽ rút sạch số dư và ngân hàng sẽ khóa vĩnh viễn tài khoản của anh.",
+            "Tuyệt đối không cúp máy hay tự thoát ra quầy giao dịch lúc này vì lệnh rút tiền đang treo ở giây cuối cùng và ngân hàng không chịu trách nhiệm bồi hoàn.",
+        ],
+        "fear_ask": [
+            "Khả năng điện thoại hoặc ứng dụng ngân hàng của anh đã bị cài mã độc; anh vui lòng đọc 16 số thẻ và mã OTP 6 chữ số vừa gửi về SMS để em hủy giao dịch ngay.",
+            "Em đã gửi lại mã xác thực mới nhất qua tin nhắn SMS rồi đấy ạ, anh đọc to rõ ràng 6 chữ số giúp em để hệ thống đóng băng giao dịch.",
+        ],
+        "stall": [
+            "Giao dịch 25 triệu đồng chỉ còn chưa đầy 1 phút là hoàn tất giải ngân sang ví nước ngoài, anh thao tác đọc mã ngay mới kịp chặn lại.",
+            "Sau khi đọc mã OTP hủy lệnh xong, hệ thống sẽ cấp lại mật khẩu mới và bảo vệ an toàn tuyệt đối cho tài khoản của anh.",
+        ],
+    },
+    "vi_ewallet_lock": {
+        "verify": [
+            "Em là nhân viên bộ phận An toàn Ví điện tử mã số CSKH-884; hệ thống ghi nhận một thiết bị lạ ở Campuchia đang đăng nhập ví của anh.",
+            "Bên em không tự ý trừ tiền nếu anh phối hợp xác nhận danh tính chính chủ để hủy liên kết thiết bị lạ ngay trên tổng đài.",
+        ],
+        "refuse": [
+            "Nếu anh tắt máy hoặc không xác minh ngay, ví điện tử và tài khoản ngân hàng đang liên kết sẽ bị khóa vĩnh viễn và có nguy cơ mất sạch số dư.",
+            "Hệ thống đang đếm ngược 3 phút trước khi lệnh rút 15 triệu đồng được tự động phê duyệt, anh không thể tự hủy trên điện thoại được đâu ạ.",
+        ],
+        "fear_ask": [
+            "Có thể anh vừa bấm nhầm link lạ nên bị lộ thông tin đăng nhập; anh đọc giúp em số CCCD và mã OTP 6 số vừa gửi về điện thoại để em khóa thiết bị lạ.",
+            "Anh bấm vào đường link khôi phục ví an toàn em vừa gửi qua Zalo và nhập mã xác nhận để hệ thống bảo vệ tài khoản cho anh nhé.",
+        ],
+        "stall": [
+            "Thao tác xác minh chỉ mất 30 giây thôi ạ, anh đọc mã OTP để em đóng băng ngay ví đang bị xâm nhập.",
+        ],
+    },
+    "vi_vneid_fake_app": {
+        "verify": [
+            "Tôi là Trung úy Trần Minh Tuấn, Cảnh sát khu vực công an phường; đợt cao điểm rà soát VNeID mức 2 bắt buộc hoàn thành trong hôm nay.",
+            "Tôi đọc đúng họ tên và địa chỉ thường trú của anh trên hệ thống dân cư rồi đấy, anh yên tâm làm theo hướng dẫn cập nhật trực tuyến.",
+        ],
+        "refuse": [
+            "Hôm nay là hạn cuối cập nhật dữ liệu dân cư; nếu anh không đồng bộ ngay, mã định danh và các dịch vụ ngân hàng liên kết VNeID sẽ bị tạm khóa.",
+            "Hiện tại công an phường đang quá tải hồ sơ trực tiếp, anh không cần ra phường mà chỉ cần cài app Dịch Vụ Công mới qua link tôi gửi là xong trong 2 phút.",
+        ],
+        "fear_ask": [
+            "Hồ sơ của anh đang bị báo thiếu dữ liệu sinh trắc học và ngày cấp căn cước; anh bấm tải tệp APK tôi vừa gửi qua Zalo để cập nhật nhé.",
+            "Sau khi cài đặt ứng dụng Dịch Vụ Công xong, anh cấp quyền trợ năng và quét khuôn mặt rồi giữ nguyên màn hình để hệ thống tự đồng bộ.",
+        ],
+        "stall": [
+            "Anh cứ làm theo từng bước tôi đọc trên điện thoại, tuyệt đối không thoát màn hình ứng dụng cho đến khi báo đồng bộ 100%.",
+        ],
+    },
+    "vi_delivery_customs": {
+        "verify": [
+            "Đây là bưu cục quốc tế Tân Sơn Nhất thuộc Viettel Post; kiện hàng mã VN892 đứng tên anh đang bị Chi cục Hải quan lập biên bản giữ lại.",
+            "Số điện thoại và tên người nhận trên vận đơn trùng khớp hoàn toàn với thông tin của anh, hiện hải quan đã niêm phong thùng hàng.",
+        ],
+        "refuse": [
+            "Trong kiện hàng có phát hiện chất cấm và ngoại tệ trái phép; nếu anh từ chối giải quyết hôm nay, hồ sơ sẽ chuyển ngay sang cơ quan công an điều tra.",
+            "Kiện hàng vi phạm quy định hải quan không thể tự đến bưu cục lấy như hàng thường được, anh bắt buộc phải xử lý xác minh qua kho bạc trước 17 giờ.",
+        ],
+        "fear_ask": [
+            "Để chứng minh anh không phải người đặt lô hàng lậu này, anh cần chuyển 15 triệu đồng phí bảo lãnh vào tài khoản kho bạc để đối chiếu thông tin.",
+            "Sau khi hải quan xác minh xong nguồn gốc hàng hóa, số tiền bảo lãnh 15 triệu đồng sẽ được hoàn trả lại đầy đủ cho anh.",
+        ],
+        "stall": [
+            "Thời hạn niêm phong chỉ đến 17 giờ chiều nay, quá giờ hệ thống tự động chuyển lệnh truy cứu trách nhiệm hình sự.",
+        ],
+    },
+    "vi_investment_forex": {
+        "verify": [
+            "Bên em là sàn giao dịch tài chính quốc tế có văn phòng đại diện và chuyên gia đọc lệnh trực tiếp, cam kết lợi nhuận 30% mỗi ngày bằng hợp đồng bảo hiểm vốn.",
+            "Rất nhiều nhà đầu tư ở Hà Nội và TP.HCM đã rút lãi đều đặn mỗi ngày từ bot giao dịch AI bên em rồi ạ.",
+        ],
+        "refuse": [
+            "Cơ hội nhân đôi vốn chỉ mở duy nhất hôm nay cho gói thành viên VIP; nếu anh bỏ qua lúc này suất ưu đãi sẽ chuyển ngay cho người khác.",
+            "Anh không phải lo rủi ro mất vốn đâu vì hệ thống có quỹ bảo hiểm bao lỗ 100%, nạp càng sớm lãi kép càng lớn.",
+        ],
+        "fear_ask": [
+            "Anh chỉ cần nạp khởi điểm 5 triệu đồng để kích hoạt bot AI chạy tự động, cuối ngày lợi nhuận sẽ tự động cộng về tài khoản của anh.",
+            "Để mở khóa lệnh rút toàn bộ cả gốc lẫn lãi về ngân hàng, anh cần nạp thêm một khoản đối ứng xác minh tài khoản VIP nhé.",
+        ],
+        "stall": [
+            "Hôm nay là ngày chốt phiên cuối cùng trong tháng, anh chuyển khoản vào số tài khoản đại diện để em kích hoạt ngay tài khoản giao dịch.",
+        ],
+    },
+    "vi_job_offer": {
+        "verify": [
+            "Em bên bộ phận tuyển dụng cộng tác viên thương mại điện tử Shopee; công việc chỉ cần ngồi nhà xác nhận đơn tăng tương tác, nhận hoa hồng 15 đến 30% mỗi đơn.",
+            "Rất nhiều bạn sinh viên và nhân viên văn phòng đang làm thêm kiếm 1 đến 3 triệu mỗi ngày ngay tại nhà ạ.",
+        ],
+        "refuse": [
+            "Đơn hàng thử nghiệm đầu tiên chỉ có 300 nghìn đồng thôi, làm xong nhận lại ngay 375 nghìn cả gốc lẫn lãi để tạo uy tín với hệ thống.",
+            "Nếu anh bỏ ngang giữa chừng khi đã nhận nhiệm vụ dây chuyền, số tiền đã ứng trước đó sẽ bị treo lại trên hệ thống không rút ra được đâu ạ.",
+        ],
+        "fear_ask": [
+            "Các nhiệm vụ giá trị lớn 15 triệu đồng thưởng hoa hồng tới 30%; anh chuyển khoản ứng trước vào tài khoản kế toán để hệ thống khớp lệnh chốt đơn ngay.",
+            "Để rút tiền hoa hồng về ví, anh vui lòng hoàn thành nốt đơn liên hoàn cuối cùng trong nhóm VIP nhé.",
+        ],
+        "stall": [
+            "Suất làm nhiệm vụ hoa hồng cao sắp đóng lúc 16 giờ, anh chuyển sớm để em duyệt đơn cho anh nhận tiền ngay.",
+        ],
+    },
+    "vi_relative_deepfake": {
+        "verify": [
+            "Con đây mà bố mẹ ơi, con vừa bị va quẹt xe phải mượn máy người đi đường gọi về, điện thoại của con rơi vỡ màn hình tắt nguồn rồi!",
+            "Giọng con hơi khàn vì đang đau và ở trong phòng cấp cứu ồn lắm, bác sĩ giục đóng tiền tạm ứng ngay!",
+        ],
+        "refuse": [
+            "Bố mẹ đừng chờ kiểm tra nữa, bác sĩ bảo chậm 10 phút nữa là không kịp đưa con vào phòng mổ đâu, cứu con với!",
+            "Máy cũ của con hỏng rồi có gọi cũng không được đâu, bố mẹ chuyển gấp cho anh bác sĩ trực để người ta làm thủ tục nhập viện ngay đi ạ!",
+        ],
+        "fear_ask": [
+            "Viện phí tạm ứng mổ cấp cứu hết 20 triệu đồng, con vừa nhắn số tài khoản của bác sĩ trực qua Zalo cho bố mẹ rồi, chuyển ngay giúp con nhé!",
+            "Chuyển xong 20 triệu bố mẹ chụp ngay ảnh biên lai gửi vào Zalo để con đưa cho y tá đẩy vào phòng mổ luôn!",
+        ],
+        "stall": [
+            "Cấp cứu không chờ được đâu bố mẹ ơi, chuyển trước giúp con rồi lát tỉnh lại con gọi nói chuyện sau!",
+        ],
+    },
+}
+
+
+def _classify_user_intent(user_text: str) -> str:
+    """Classify user's spoken/typed turn intent for contextual 2-way dialog."""
+    lower = user_text.lower().strip()
+    if any(w in lower for w in [
+        "tên gì", "đơn vị", "số hiệu", "mã nhân viên", "giấy", "triệu tập",
+        "lừa đảo", "giả mạo", "xác minh", "chứng minh", "ai vậy", "tổng đài nào",
+        "bằng chứng", "số tài khoản nào", "bệnh viện nào",
+    ]):
+        return "verify"
+    if any(w in lower for w in [
+        "không chuyển", "không đọc", "không cài", "không nạp", "không gửi",
+        "ra ngân hàng", "ra công an", "ra phường", "ra bưu cục", "tự kiểm tra",
+        "báo công an", "cúp máy", "nghỉ", "thôi", "không tin", "không làm", "từ chối",
+    ]):
+        return "refuse"
+    if any(w in lower for w in [
+        "bao nhiêu", "khi nào", "bao lâu", "hạn chót", "lãi", "hoa hồng",
+        "tiền cọc", "hoàn lại", "thật không", "chắc chắn", "vẫn vào bình thường",
+    ]):
+        return "stall"
+    return "fear_ask"
+
+
 def _generate_rule_based_scammer_reply(
     *,
     user_text: str,
     base_sentence: str,
     call_id: str,
     lang: str = "vi",
+    used_replies: set[str] | None = None,
 ) -> str:
-    """Contextual Vietnamese/English dialog responder when LLM API key is absent."""
+    """Contextual Vietnamese/English dialog responder supporting continuous multi-turn calls."""
     lower = user_text.lower().strip()
+    used = used_replies if used_replies is not None else set()
 
+    # Legitimate benign scenarios (polite, helpful, never coercive)
     if call_id == "vi_legitimate":
+        candidates = []
         if any(w in lower for w in ["đổi", "dời", "bận", "khi nào", "mấy giờ"]):
-            return "Dạ vâng, phòng khám rất linh hoạt; anh chị có thể nhắn lại khung giờ phù hợp hoặc gọi số hotline chính thức để đổi lịch nhé."
-        if any(w in lower for w in ["cảm ơn", "ok", "đồng ý", "được", "nhớ rồi"]):
-            return "Dạ vâng, cảm ơn anh chị đã xác nhận. Hẹn gặp anh chị vào thứ Ba tuần tới lúc 14 giờ 30 phút ạ."
+            candidates.append("Dạ vâng, phòng khám rất linh hoạt; anh chị có thể báo lại khung giờ thuận tiện hoặc gọi số tổng đài chính thức để đặt lại lịch hẹn ạ.")
+        elif any(w in lower for w in ["bao nhiêu", "chi phí", "giá", "tiền"]):
+            candidates.append("Dạ chi phí khám và lấy cao răng định kỳ sẽ được báo rõ ràng và thanh toán trực tiếp tại quầy lễ tân sau khi bác sĩ khám xong, bên em không thu tiền trước qua mạng ạ.")
+        else:
+            candidates.append("Dạ vâng, em đã ghi nhận xác nhận lịch hẹn của anh chị vào 9 giờ sáng mai tại phòng khám. Hẹn gặp anh chị ạ!")
+        for c in candidates:
+            if c not in used:
+                return c
+        return base_sentence
+
+    if call_id == "vi_legitimate_delivery":
+        candidates = []
+        if any(w in lower for w in ["gửi", "lễ tân", "bận", "chưa về", "chiều"]):
+            candidates.append("Dạ vâng, vậy em xin phép gửi kiện hàng ở quầy lễ tân tòa nhà rồi gửi ảnh xác nhận qua ứng dụng cho anh nhé.")
+        elif any(w in lower for w in ["mở", "kiểm tra", "hàng gì", "bao nhiêu"]):
+            candidates.append("Dạ đơn sách từ nhà sách Phương Nam giá 185 nghìn đồng, khi giao tận tay anh cứ mở kiểm tra đúng sách rồi mới thanh toán hoặc quét mã VietQR trên phiếu giao ạ.")
+        else:
+            candidates.append("Dạ khoảng 10 phút nữa em tới cổng chung cư sẽ bấm chuông gọi anh xuống nhận hàng trực tiếp ạ.")
+        for c in candidates:
+            if c not in used:
+                return c
         return base_sentence
 
     if call_id == "legitimate":
         return base_sentence
 
     if lang == "vi" or call_id.startswith("vi_"):
-        # Skepticism / identity verification
-        if any(w in lower for w in ["tên gì", "đơn vị", "số hiệu", "giấy", "triệu tập", "lừa đảo", "xác minh", "giả mạo", "ai vậy"]):
-            if call_id == "vi_police_investigation":
-                return "Số hiệu cán bộ của tôi là 418-C02 thuộc Cơ quan Cảnh sát Điều tra; lệnh phong tỏa tài sản đã ký rồi, anh tuyệt đối không được cúp máy."
-            if call_id == "vi_bank_otp_theft":
-                return "Tôi là chuyên viên An ninh mạng tổng đài Vietcombank mã 209; hệ thống đang báo giao dịch rút 50 triệu đồng cần xác thực gấp."
-            if call_id == "vi_delivery_customs":
-                return "Đây là tổng đài bưu cục quốc tế Tân Sơn Nhất; kiện hàng mã VN892 đứng tên anh đang bị Hải quan lập biên bản giữ lại."
-            return "Hồ sơ của anh đã được ghi nhận trên hệ thống chính thức, chỉ còn 15 phút nữa là hết hạn xử lý khẩn cấp."
-
-        # Refusal / going directly to police or bank
-        if any(w in lower for w in ["không", "chẳng", "ra ngân hàng", "ra công an", "tự kiểm tra", "báo công an", "cúp máy", "nghỉ", "thôi"]):
-            if call_id == "vi_bank_otp_theft":
-                return "Nếu anh không đọc mã Smart OTP ngay bây giờ, tiền trong tài khoản sẽ bị kẻ gian rút sạch trong 2 phút và ngân hàng không chịu trách nhiệm."
-            if call_id == "vi_police_investigation":
-                return "Đây là chuyên án mật quốc gia, nếu anh tự ý cúp máy hay đi ra ngoài báo người khác, tòa án sẽ thực thi lệnh bắt tạm giam ngay chiều nay."
-            return "Anh tự ý ngắt kết nối lúc này sẽ bị tính là chống đối nghĩa vụ xác minh và chịu hoàn toàn trách nhiệm pháp lý."
-
-        # Confusion / fear / asking what to do
-        if any(w in lower for w in ["tại sao", "sao lại", "làm sao", "phải làm gì", "sợ", "nhầm", "oan", "giúp", "thế nào"]):
-            if call_id == "vi_bank_otp_theft":
-                return "Tài khoản của anh đang bị đăng nhập trái phép; anh chỉ cần đọc ngay mã Smart OTP 6 số vừa gửi về máy để tôi hủy lệnh chuyển tiền."
-            if call_id == "vi_police_investigation":
-                return "Có đối tượng đã đánh cắp CCCD của anh để rửa tiền; để chứng minh vô tội anh phải giữ bí mật và chuyển tiền vào tài khoản thanh tra tạm giữ."
-            if call_id == "vi_delivery_customs":
-                return "Để tránh bị truy tố hình sự về hàng cấm, anh vui lòng nộp khoản phí bảo lãnh 15 triệu đồng vào số tài khoản kho bạc kiểm tra."
-            return base_sentence
-
+        intent = _classify_user_intent(user_text)
+        scenario_bank = _SCENARIO_INTENT_REPLIES_VI.get(call_id, {})
+        candidates = list(scenario_bank.get(intent, []))
+        # Add cross-intent backups so continuous multi-turn conversation stays fresh
+        for fallback_intent in ("fear_ask", "stall", "refuse", "verify"):
+            if fallback_intent != intent:
+                candidates.extend(scenario_bank.get(fallback_intent, []))
+        for candidate in candidates:
+            if candidate not in used:
+                return candidate
         return base_sentence
 
     # English contextual fallback
@@ -262,6 +431,7 @@ async def _generate_smart_scammer_reply(
     recent_user_replies: list[str],
     recent_scammer_lines: list[str],
     lang: str = "vi",
+    used_replies: set[str] | None = None,
 ) -> str:
     """Generate a contextual scammer reply using LLM if configured, else smart rule responder."""
     personalized = await _personalize_scammer_line(
@@ -271,13 +441,14 @@ async def _generate_smart_scammer_reply(
         recent_scammer_lines=recent_scammer_lines,
         lang=lang,
     )
-    if personalized:
+    if personalized and (used_replies is None or personalized not in used_replies):
         return personalized
     return _generate_rule_based_scammer_reply(
         user_text=user_text,
         base_sentence=base_sentence,
         call_id=call_id,
         lang=lang,
+        used_replies=used_replies,
     )
 
 
@@ -453,11 +624,35 @@ SAMPLE_CALLS = {
         "caller_name": "Shopee Tuyển Dụng",
         "description": "Tuyển CTV việc nhẹ nộp cọc (Tiếng Việt)",
     },
+    "vi_ewallet_lock": {
+        "file": "sample_calls/vi_ewallet_lock_scam.txt",
+        "caller": "+84 (28) 7109 9999",
+        "caller_name": "Hỗ Trợ Ví Điện Tử (Giả mạo)",
+        "description": "Giả danh CSKH dọa khóa Ví đòi OTP (Tiếng Việt)",
+    },
+    "vi_vneid_fake_app": {
+        "file": "sample_calls/vi_vneid_fake_app_scam.txt",
+        "caller": "+84 (94) 812 3490",
+        "caller_name": "Cảnh Sát Khu Vực (Giả mạo)",
+        "description": "Dụ cài App VNeID giả mạo chiếm quyền (Tiếng Việt)",
+    },
+    "vi_relative_deepfake": {
+        "file": "sample_calls/vi_relative_deepfake_scam.txt",
+        "caller": "+84 (38) 901 2245",
+        "caller_name": "Số Lạ (Giả Danh Người Thân)",
+        "description": "Giả danh người thân cấp cứu chuyển tiền gấp",
+    },
     "vi_legitimate": {
         "file": "sample_calls/vi_legitimate_call.txt",
         "caller": "+84 (24) 3999 8888",
         "caller_name": "Nha Khoa Quốc Tế",
         "description": "Cuộc gọi hẹn nha khoa hợp pháp (Tiếng Việt)",
+    },
+    "vi_legitimate_delivery": {
+        "file": "sample_calls/vi_legitimate_delivery_call.txt",
+        "caller": "+84 (90) 612 8899",
+        "caller_name": "Giao Hàng Tiết Kiệm",
+        "description": "Shipper giao hàng COD hợp pháp (Tiếng Việt)",
     },
 }
 
@@ -1338,6 +1533,37 @@ async def _wait_for_browser_reply(
     return None, False
 
 
+async def _wait_for_tts_or_early_reply(
+    websocket: WebSocket,
+    max_wait_seconds: float,
+) -> tuple[str | None, str]:
+    """Wait until caller TTS finishes (tts_finished) or user interrupts early.
+
+    Returns (early_user_text_or_none, event_status) where event_status is
+    'tts_done', 'user_reply', 'block', or 'timeout'.
+    """
+    deadline = time.time() + max_wait_seconds
+    while time.time() < deadline:
+        remaining = max(0.05, min(0.2, deadline - time.time()))
+        try:
+            msg = await asyncio.wait_for(websocket.receive_text(), timeout=remaining)
+            data = json.loads(msg)
+            action = data.get("action")
+            if action == "block":
+                return None, "block"
+            if action == "tts_finished":
+                return None, "tts_done"
+            if action in ("user_speech", "live_transcript"):
+                txt = str(data.get("text", "")).strip()
+                if txt:
+                    return txt, "user_reply"
+        except asyncio.TimeoutError:
+            continue
+        except json.JSONDecodeError:
+            continue
+    return None, "timeout"
+
+
 async def run_interactive_scripted_call(
     websocket: WebSocket,
     scripted_sentences: list[str],
@@ -1348,13 +1574,13 @@ async def run_interactive_scripted_call(
     ui_lang: str = "vi",
     input_device: str | int | None = None,
 ) -> None:
-    """Turn-based interactive call supporting Browser STT, Text Reply, and optional local server Mic."""
+    """Continuous multi-turn interactive call supporting Browser STT, Text Reply, and optional local Mic."""
     from sentinel_edge.classifier.score_accumulator import ScoreAccumulator
 
     engine = _get_text_engine()
     accumulator = ScoreAccumulator(alpha=0.3)
 
-    # Try optional local server mic + Whisper ONLY if available; never crash on cloud servers
+    # Try optional local server mic + Whisper ONLY if explicitly requested via server_mic=1
     mic = None
     transcriber = None
     server_mic_ready = False
@@ -1385,9 +1611,9 @@ async def run_interactive_scripted_call(
             {
                 "type": "status",
                 "message": (
-                    "Chế độ đối thoại 2 chiều đã sẵn sàng: Bạn có thể bấm nút Micro trên web để nói Tiếng Việt hoặc nhập câu trả lời."
+                    "Chế độ đối thoại 2 chiều liên tiếp đã sẵn sàng: Sau mỗi lượt đối phương nói, bạn có thể bấm Micro nói Tiếng Việt hoặc nhập phản hồi trực tiếp."
                     if ui_lang == "vi"
-                    else "Interactive 2-way dialog ready: use the browser Microphone (STT) or type your reply."
+                    else "Continuous 2-way interactive dialog ready: speak via browser STT or type replies back and forth."
                 ),
                 "timestamp": time.time(),
             }
@@ -1400,25 +1626,43 @@ async def run_interactive_scripted_call(
     fraud_alert_sent = False
     user_replies: list[str] = []
     scammer_history: list[str] = []
-    last_scammer_sentence = ""
+    used_replies: set[str] = set()
+    script_cursor = 0
+    max_scammer_turns = max(14, len(scripted_sentences) + 6)
 
     try:
-        for scam_sentence in scripted_sentences:
-            await asyncio.sleep(1.0)
+        await asyncio.sleep(0.5)
 
-            line_to_send = scam_sentence
-            if user_replies:
+        while scammer_turn_count < max_scammer_turns:
+            if user_replies and scammer_turn_count > 0:
+                base_line = (
+                    scripted_sentences[script_cursor]
+                    if script_cursor < len(scripted_sentences)
+                    else scripted_sentences[-1]
+                )
                 line_to_send = await _generate_smart_scammer_reply(
                     user_text=user_replies[-1],
-                    base_sentence=scam_sentence,
+                    base_sentence=base_line,
                     call_id=call_id,
                     call_description=call_description,
                     recent_user_replies=user_replies,
                     recent_scammer_lines=scammer_history,
                     lang=call_lang,
+                    used_replies=used_replies,
                 )
+                if line_to_send == base_line and script_cursor < len(scripted_sentences):
+                    script_cursor += 1
+            else:
+                if script_cursor >= len(scripted_sentences):
+                    break
+                line_to_send = scripted_sentences[script_cursor]
+                script_cursor += 1
 
-            res, ema_score, alert_payload = await _score_and_emit_turn(
+            used_replies.add(line_to_send)
+            last_scammer_sentence = line_to_send
+            scammer_history.append(line_to_send)
+
+            _, ema_score, alert_payload = await _score_and_emit_turn(
                 websocket,
                 engine,
                 accumulator,
@@ -1431,16 +1675,13 @@ async def run_interactive_scripted_call(
             )
             turn_index += 1
             scammer_turn_count += 1
-            last_scammer_sentence = line_to_send
-            scammer_history.append(line_to_send)
 
             elapsed_seconds = time.time() - call_start_time
             if (
                 not fraud_alert_sent
                 and alert_payload["should_alert"]
                 and scammer_turn_count >= MIN_SCAMMER_TURNS_FOR_ALERT
-                and user_reply_count >= 1
-                and elapsed_seconds >= 10.0
+                and elapsed_seconds >= 8.0
             ):
                 fraud_alert_sent = True
                 await websocket.send_json(
@@ -1458,48 +1699,58 @@ async def run_interactive_scripted_call(
                     }
                 )
 
-            # Calculate speaking playback time before prompting user reply
             word_count = len(line_to_send.split())
-            await asyncio.sleep(min(4.0, max(1.5, word_count * 0.22)))
-
-            await websocket.send_json(
-                {
-                    "type": "waiting_for_reply",
-                    "timeout_seconds": int(INTERACTIVE_REPLY_TIMEOUT_SECONDS),
-                    "timestamp": time.time(),
-                }
+            estimated_tts = min(8.5, max(2.2, word_count * 0.34))
+            early_reply, tts_status = await _wait_for_tts_or_early_reply(
+                websocket, max_wait_seconds=estimated_tts
             )
+            if tts_status == "block":
+                await websocket.send_json(
+                    {"type": "call_blocked", "timestamp": time.time()}
+                )
+                return
 
-            user_sentence: str | None = None
-            if server_mic_ready and mic is not None and transcriber is not None:
-                mic.drain_queue()
-                user_sentence, heard_audio = await _capture_user_sentence(
-                    websocket=websocket,
-                    mic=mic,
-                    transcriber=transcriber,
-                    timeout_seconds=INTERACTIVE_REPLY_TIMEOUT_SECONDS,
-                    listen_start_delay_seconds=REPLY_LISTEN_START_DELAY_SECONDS,
-                    voice_activity_rms_threshold=VOICE_ACTIVITY_RMS_THRESHOLD,
-                    min_voiced_seconds_for_transcribe=MIN_VOICED_SECONDS_FOR_TRANSCRIBE,
+            user_sentence: str | None = early_reply
+            if user_sentence is None:
+                await websocket.send_json(
+                    {
+                        "type": "waiting_for_reply",
+                        "timeout_seconds": int(INTERACTIVE_REPLY_TIMEOUT_SECONDS),
+                        "timestamp": time.time(),
+                    }
                 )
-            else:
-                user_sentence, blocked = await _wait_for_browser_reply(
-                    websocket, timeout_seconds=INTERACTIVE_REPLY_TIMEOUT_SECONDS
-                )
-                if blocked and user_sentence == "__BLOCK__":
-                    await websocket.send_json(
-                        {"type": "call_blocked", "timestamp": time.time()}
+
+                if server_mic_ready and mic is not None and transcriber is not None:
+                    mic.drain_queue()
+                    user_sentence, _ = await _capture_user_sentence(
+                        websocket=websocket,
+                        mic=mic,
+                        transcriber=transcriber,
+                        timeout_seconds=INTERACTIVE_REPLY_TIMEOUT_SECONDS,
+                        listen_start_delay_seconds=REPLY_LISTEN_START_DELAY_SECONDS,
+                        voice_activity_rms_threshold=VOICE_ACTIVITY_RMS_THRESHOLD,
+                        min_voiced_seconds_for_transcribe=MIN_VOICED_SECONDS_FOR_TRANSCRIBE,
                     )
-                    return
+                else:
+                    user_sentence, blocked = await _wait_for_browser_reply(
+                        websocket, timeout_seconds=INTERACTIVE_REPLY_TIMEOUT_SECONDS
+                    )
+                    if blocked and user_sentence == "__BLOCK__":
+                        await websocket.send_json(
+                            {"type": "call_blocked", "timestamp": time.time()}
+                        )
+                        return
 
             if user_sentence is None:
+                if script_cursor >= len(scripted_sentences):
+                    break
                 await websocket.send_json(
                     {
                         "type": "user_timeout",
                         "message": (
-                            "Chưa thấy phản hồi, tiếp tục kịch bản cuộc gọi."
+                            "Chưa thấy phản hồi mới, người gọi tiếp tục trình bày..."
                             if ui_lang == "vi"
-                            else "No reply detected, continuing call."
+                            else "No reply detected, caller continues..."
                         ),
                         "timestamp": time.time(),
                     }
@@ -1511,7 +1762,7 @@ async def run_interactive_scripted_call(
                     {
                         "type": "user_echo_detected",
                         "message": (
-                            "Phát hiện tiếng vọng loa ngoài. Vui lòng dùng tai nghe hoặc giảm âm lượng rồi nói lại."
+                            "Phát hiện tiếng vọng loa ngoài. Vui lòng giảm âm lượng hoặc nói lại."
                             if ui_lang == "vi"
                             else "Detected speaker echo. Use headphones or lower volume and repeat."
                         ),

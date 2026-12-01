@@ -36,7 +36,10 @@ if static_dir.exists():
 
     @app.get("/", include_in_schema=False)
     async def serve_index() -> FileResponse:
-        return FileResponse(str(static_dir / "index.html"))
+        return FileResponse(
+            str(static_dir / "index.html"),
+            headers={"Cache-Control": "no-cache, no-store, must-revalidate"},
+        )
 
     @app.get("/{path:path}", include_in_schema=False)
     async def serve_spa(path: str) -> FileResponse:

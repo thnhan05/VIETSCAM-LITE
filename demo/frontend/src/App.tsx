@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from 'react'
-import { Shield, Radio, Lock, Activity, Cpu, Gauge, Server, Zap, Send, Loader2, FileText, Globe, Mic, MicOff, MessageCircle } from 'lucide-react'
+import { Shield, Radio, Lock, Activity, Cpu, Gauge, Server, Zap, Send, Loader2, FileText, Globe, Mic, MicOff, MessageCircle, Presentation } from 'lucide-react'
 import PhoneSimulator from './components/PhoneSimulator'
 import CallScreen from './components/CallScreen'
 import TranscriptPanel from './components/TranscriptPanel'
@@ -14,6 +14,7 @@ import { useSpeechRecognition } from './hooks/useSpeechRecognition'
 import PrivacyDashboard from './components/PrivacyDashboard'
 import MultilingualTextScanner from './components/MultilingualTextScanner'
 import UrlQrScanner from './components/UrlQrScanner'
+import { PitchDeckOverview } from './components/PitchDeckOverview'
 import {
   localizeCallDescription,
   localizeCallerName,
@@ -258,7 +259,7 @@ function getAlertLevel(score: number): AlertLevel {
   return 'critical'
 }
 
-type Tab = 'detection' | 'text-scanner' | 'url-scanner' | 'privacy' | 'privacy-dashboard' | 'federated'
+type Tab = 'pitch-deck' | 'detection' | 'text-scanner' | 'url-scanner' | 'privacy' | 'privacy-dashboard' | 'federated'
 
 interface AudioDevice {
   index: number
@@ -268,7 +269,7 @@ interface AudioDevice {
 }
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<Tab>('detection')
+  const [activeTab, setActiveTab] = useState<Tab>('pitch-deck')
   const [isCallActive, setIsCallActive] = useState(false)
   const [isMicActive, setIsMicActive] = useState(true)
   const [autoSttReply, setAutoSttReply] = useState(false)
@@ -943,11 +944,12 @@ export default function App() {
       detail: isVi ? 'P95: 8.94 ms (thời gian thực)' : 'P95: 8.94 ms',
       icon: <Zap className="h-4 w-4 text-amber-500" />,
     },
-    { label: isVi ? 'Dung lượng mô hình' : 'Model Size', value: '0.40 MB', detail: isVi ? 'RAM sử dụng: +0.113 MB' : 'RAM delta: 0.113 MB', icon: <Cpu className="h-4 w-4 text-indigo-600" /> },
-    { label: isVi ? 'Bảo mật dữ liệu' : 'Privacy Mode', value: isVi ? '100% Cận Biên' : '100% On-Device', detail: isVi ? 'Bảo mật vi phân cục bộ (ε=1.0)' : 'Zero cloud audio upload', icon: <Shield className="h-4 w-4 text-blue-600" /> },
+    { label: isVi ? 'Dung lượng mô hình' : 'Model Size', value: '0.40 MB', detail: isVi ? 'RAM sử dụng: +0.113 MB' : 'RAM delta: 0.113 MB', icon: <Cpu className="h-4 w-4 text-teal-700" /> },
+    { label: isVi ? 'Bảo mật dữ liệu' : 'Privacy Mode', value: isVi ? '100% Cận Biên' : '100% On-Device', detail: isVi ? 'Bảo mật vi phân cục bộ (ε=1.0)' : 'Zero cloud audio upload', icon: <Shield className="h-4 w-4 text-emerald-600" /> },
   ]
 
   const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
+    { id: 'pitch-deck', label: isVi ? 'Tổng Quan & Pitch Deck' : 'Overview & Pitch Deck', icon: <Presentation className="w-4 h-4" /> },
     { id: 'detection', label: isVi ? 'Bảo Vệ Cuộc Gọi' : 'Call Protection', icon: <Radio className="w-4 h-4" /> },
     { id: 'text-scanner', label: isVi ? 'Quét Tin Nhắn' : 'Text & Messages', icon: <FileText className="w-4 h-4" /> },
     { id: 'url-scanner', label: isVi ? 'Quét Link & Mã QR' : 'URL & QR Scanner', icon: <Globe className="w-4 h-4" /> },
@@ -960,25 +962,29 @@ export default function App() {
   const peakSessionScore = sentences.reduce((max, sentence) => Math.max(max, sentence.score), emaScore)
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 font-sans app-shell">
+    <div className="min-h-screen bg-[#FAF8F5] text-slate-900 font-sans app-shell">
       {/* Top Header Bar */}
-      <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur-md shadow-xs">
+      <header className="sticky top-0 z-50 border-b border-slate-200 bg-[#FAF8F5]/90 backdrop-blur-md shadow-2xs border-stone-200/90">
         {/* Tier 1: Brand & Status Controls */}
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6">
           <div className="flex h-16 items-center justify-between gap-4">
             {/* Left: Brand Identity */}
             <div className="flex items-center gap-3 min-w-0">
-              <div className="relative grid h-10 w-10 flex-shrink-0 place-items-center rounded-xl border border-indigo-200 bg-gradient-to-tr from-indigo-50 to-purple-50 shadow-xs">
-                <Shield className="w-5 h-5 text-indigo-600" />
-                <div className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500 animate-pulse" />
+              <div className="relative flex-shrink-0">
+                <img
+                  src="/vietscam-logo.png"
+                  alt="VIETSCAM-LITE Logo"
+                  className="h-11 w-11 rounded-full object-cover bg-white ring-1 ring-slate-200 shadow-xs"
+                />
+                <div className="absolute right-0 bottom-0 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500 animate-pulse" />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">
-                    <span className="bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-800 bg-clip-text text-transparent">VIETSCAM</span>-LITE
+                  <span className="font-display text-lg sm:text-xl font-extrabold tracking-tight text-[#0B1F3A]">
+                    VIETSCAM<span className="text-teal-700">-LITE</span>
                   </span>
-                  <span className="inline-flex items-center gap-1 text-[11px] px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 font-mono font-bold whitespace-nowrap shadow-xs">
-                    <Cpu className="w-3 h-3 text-indigo-600" />
+                  <span className="inline-flex items-center gap-1 text-[11px] px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200 font-mono font-bold whitespace-nowrap">
+                    <Cpu className="w-3 h-3 text-teal-700" />
                     {isVi ? 'AI Cận Biên' : 'Edge AI'}
                   </span>
                 </div>
@@ -991,7 +997,7 @@ export default function App() {
             {/* Right: Status Indicator & Language Switcher */}
             <div className="flex items-center gap-3 flex-shrink-0">
               {/* Status Badge */}
-              <div className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-slate-200 bg-slate-50 shadow-xs text-xs font-semibold whitespace-nowrap">
+              <div className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-slate-200 bg-slate-50 text-xs font-semibold whitespace-nowrap">
                 <Activity className={`w-3.5 h-3.5 ${isConnected ? 'text-emerald-600 animate-pulse' : 'text-slate-400'}`} />
                 <span className={isConnected ? 'text-emerald-700' : 'text-slate-600'}>
                   {isConnected
@@ -1009,7 +1015,7 @@ export default function App() {
                   aria-label="Chọn Tiếng Việt"
                   className={`cursor-pointer px-2.5 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${
                     isVi
-                      ? 'bg-white text-indigo-700 shadow-xs'
+                      ? 'bg-white text-[#0B1F3A] shadow-xs'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -1021,7 +1027,7 @@ export default function App() {
                   aria-label="Select English"
                   className={`cursor-pointer px-2.5 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${
                     !isVi
-                      ? 'bg-white text-indigo-700 shadow-xs'
+                      ? 'bg-white text-[#0B1F3A] shadow-xs'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -1033,8 +1039,8 @@ export default function App() {
           </div>
         </div>
 
-        {/* Tier 2: Dedicated Navigation Tabs (Full width, zero wrapping, horizontal scroll on mobile) */}
-        <div className="border-t border-slate-200/80 bg-slate-50/70">
+        {/* Tier 2: Dedicated Navigation Tabs */}
+        <div className="border-t border-slate-200/80 bg-white/60">
           <div className="mx-auto max-w-[1440px] px-4 sm:px-6">
             <nav className="flex items-center gap-2 py-2 overflow-x-auto no-scrollbar whitespace-nowrap" aria-label="Điều hướng chức năng">
               {tabs.map(tab => {
@@ -1044,10 +1050,10 @@ export default function App() {
                     key={tab.id}
                     onClick={() => handleTabChange(tab.id)}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`cursor-pointer flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap flex-shrink-0 transition-all duration-200 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none ${
+                    className={`cursor-pointer flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap flex-shrink-0 transition-all duration-200 focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:outline-none ${
                       isActive
-                        ? 'bg-indigo-600 text-white font-bold shadow-xs border border-indigo-600'
-                        : 'bg-white text-slate-700 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 shadow-xs'
+                        ? 'bg-[#0B1F3A] text-white font-bold shadow-sm border border-[#0B1F3A]'
+                        : 'bg-white text-slate-600 hover:text-[#0B1F3A] hover:bg-slate-100 border border-slate-200'
                     }`}
                   >
                     {tab.icon}
@@ -1062,13 +1068,17 @@ export default function App() {
 
       {/* Main Content */}
       <main className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 sm:py-6">
+        {activeTab === 'pitch-deck' && (
+          <PitchDeckOverview language={activeLanguage} onNavigateTab={handleTabChange} />
+        )}
+
         {activeTab === 'detection' && (
           <div className="space-y-6">
-            <section className="hero-panel overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
+            <section className="hero-panel overflow-hidden rounded-3xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
               <div className="grid gap-5 lg:grid-cols-[1.25fr_1fr] lg:items-center">
                 <div className="space-y-4">
-                  <div className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-indigo-700">
-                    <Server className="h-3.5 w-3.5 text-indigo-600" />
+                  <div className="inline-flex items-center gap-2 rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-teal-700 font-mono">
+                    <Server className="h-3.5 w-3.5 text-teal-700" />
                     {isVi ? "Hệ thống bảo vệ biên thực tế" : "Production demo"}
                   </div>
                   <div>
@@ -1151,14 +1161,14 @@ export default function App() {
                     value={customText}
                     onChange={(event) => setCustomText(event.target.value.slice(0, 5000))}
                     placeholder={isVi ? "Dán nội dung hội thoại, tin nhắn SMS/Zalo hoặc nhập câu thoại đáng ngờ tại đây..." : "Paste a call transcript or type a suspicious message..."}
-                    className="min-h-[140px] w-full resize-y rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm leading-6 text-slate-900 outline-none transition focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 shadow-xs placeholder:text-slate-400"
+                    className="min-h-[140px] w-full resize-y rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm leading-6 text-slate-900 outline-none transition focus:border-teal-700 focus:ring-2 focus:ring-teal-100 shadow-xs placeholder:text-slate-400"
                     maxLength={5000}
                   />
                   <button
                     onClick={scoreCustomText}
                     disabled={isScoringCustom}
                     aria-label={isVi ? "Bắt đầu phân tích văn bản" : "Start scoring text"}
-                    className="control-button cursor-pointer px-5 py-2.5 text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-xs border-transparent rounded-xl transition-all focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none"
+                    className="control-button cursor-pointer px-5 py-2.5 text-sm font-bold text-white bg-[#0B1F3A] hover:bg-teal-700 shadow-xs border-transparent rounded-xl transition-all focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:outline-none"
                   >
                     {isScoringCustom ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
@@ -1205,7 +1215,7 @@ export default function App() {
                             <div key={sentence.index} className="rounded-lg border border-slate-200 bg-white p-3 shadow-xs">
                               <div className="mb-1 flex items-center justify-between gap-3 text-[11px] text-slate-500 font-medium">
                                 <span>{isVi ? `Câu ${sentence.index + 1}` : `Sentence ${sentence.index + 1}`}</span>
-                                <span className={sentence.should_alert ? 'text-rose-600 font-bold' : 'text-indigo-600 font-bold'}>
+                                <span className={sentence.should_alert ? 'text-rose-600 font-bold' : 'text-teal-700 font-bold'}>
                                   EMA {Math.round(sentence.ema_score * 100)}%
                                 </span>
                               </div>
@@ -1256,7 +1266,7 @@ export default function App() {
                 {isCallActive && (
                   <div className={`rounded-2xl border p-4 shadow-xs transition-all ${
                     waitingForUserReply || isSttListening
-                      ? 'border-indigo-400 bg-indigo-50/90 ring-2 ring-indigo-300/60'
+                      ? 'border-teal-400 bg-teal-50/90 ring-2 ring-teal-200/70'
                       : 'border-slate-200 bg-white'
                   }`}>
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -1264,7 +1274,7 @@ export default function App() {
                         <div className={`grid h-9 w-9 place-items-center rounded-xl border ${
                           isSttListening
                             ? 'bg-rose-600 border-rose-600 text-white animate-pulse'
-                            : 'bg-indigo-100 border-indigo-200 text-indigo-700'
+                            : 'bg-teal-50 border-teal-200 text-teal-700'
                         }`}>
                           {isSttListening ? <Mic className="w-4 h-4" /> : <MessageCircle className="w-4 h-4" />}
                         </div>
@@ -1298,7 +1308,7 @@ export default function App() {
                           className={`cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold border shadow-xs transition ${
                             isSttListening
                               ? 'bg-rose-600 text-white border-rose-600 hover:bg-rose-700'
-                              : 'bg-indigo-600 text-white border-indigo-600 hover:bg-indigo-700'
+                              : 'bg-teal-700 text-white border-teal-700 hover:bg-teal-700'
                           }`}
                         >
                           {isSttListening ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
@@ -1326,7 +1336,7 @@ export default function App() {
                             ? 'Nhập câu trả lời của bạn để đối thoại liên tiếp với người gọi...'
                             : 'Type your spoken response to the caller...'
                         }
-                        className="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                        className="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:border-teal-700 focus:outline-none focus:ring-1 focus:ring-teal-700"
                       />
                       <button
                         type="submit"
@@ -1346,7 +1356,7 @@ export default function App() {
                             key={chip}
                             type="button"
                             onClick={() => sendUserReplyText(chip)}
-                            className="cursor-pointer text-[11px] px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 hover:bg-indigo-100 hover:text-indigo-800 hover:border-indigo-300 transition font-medium"
+                            className="cursor-pointer text-[11px] px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 hover:bg-teal-50 hover:text-teal-700 hover:border-teal-300 transition font-medium"
                           >
                             💬 {chip}
                           </button>
@@ -1396,7 +1406,7 @@ export default function App() {
                 <div className="glass-card p-5 border border-slate-200 bg-white rounded-xl space-y-4 shadow-xs">
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-200 pb-3">
                     <div>
-                      <span className="text-[10px] uppercase font-bold tracking-wider text-indigo-600">
+                      <span className="text-[10px] uppercase font-bold tracking-wider text-teal-700 font-mono">
                         {isVi ? "Phân tích hành vi & kịch bản" : "Behavior & Scenario Intelligence"}
                       </span>
                       <h4 className="text-base font-bold text-slate-900">
@@ -1407,8 +1417,8 @@ export default function App() {
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="text-xs text-slate-500">{isVi ? "Ngôn ngữ nhận diện:" : "Detected language:"}</span>
-                      <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold border border-indigo-200 bg-indigo-50 text-indigo-700 flex items-center gap-1.5">
-                        <span className={`h-1.5 w-1.5 rounded-full ${detectedLanguage === 'vi' ? 'bg-rose-500' : 'bg-blue-500'}`} />
+                      <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold border border-teal-200 bg-teal-50 text-teal-700 flex items-center gap-1.5">
+                        <span className={`h-1.5 w-1.5 rounded-full ${detectedLanguage === 'vi' ? 'bg-rose-500' : 'bg-teal-600'}`} />
                         {detectedLanguage === 'vi' ? 'Tiếng Việt' : 'English'}
                       </span>
                     </div>
@@ -1511,6 +1521,36 @@ export default function App() {
           <PrivacyDashboard />
         )}
       </main>
+
+      <footer className="mt-10 border-t border-slate-200/80 bg-white/80 backdrop-blur-sm">
+        <div className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+          <div className="flex items-center gap-2.5">
+            <img
+              src="/vietscam-logo.png"
+              alt="VIETSCAM-LITE"
+              className="h-6 w-6 rounded-full object-cover ring-1 ring-slate-200"
+            />
+            <span className="font-semibold text-slate-800">VIETSCAM-LITE</span>
+            <span>·</span>
+            <span>{isVi ? 'Sinh viên dự thi: Võ Thiện Nhân & Châu Khả Hân' : 'Team: Vo Thien Nhan & Chau Kha Han'}</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 text-[11px]">
+            <span>
+              {isVi ? 'Hướng dẫn bởi' : 'Advised by'}{' '}
+              <strong className="text-slate-800">Prof. Hung-yi LEE (NTU Speech Lab)</strong>
+            </span>
+            <span>·</span>
+            <a
+              href="https://techday.momo.vn/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-teal-700 hover:underline"
+            >
+              MoMo TechDay
+            </a>
+          </div>
+        </div>
+      </footer>
     </div>
   )
 }

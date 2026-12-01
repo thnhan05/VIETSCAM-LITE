@@ -43,8 +43,8 @@ const KEYWORD_STYLES: Array<{ pattern: RegExp; className: string }> = [
 function getSentenceTone(score: number, isVi: boolean, isSystem: boolean) {
   if (isSystem) {
     return {
-      cardClass: 'border-indigo-200 bg-indigo-50/70',
-      badgeClass: 'bg-indigo-100 text-indigo-800 border-indigo-200 font-semibold',
+      cardClass: 'border-teal-200 bg-teal-50/70',
+      badgeClass: 'bg-teal-100 text-teal-800 border-teal-200 font-semibold',
       badgeText: isVi ? 'HỆ THỐNG' : 'SYSTEM',
     }
   }
@@ -181,8 +181,8 @@ export default function TranscriptPanel({
       {/* Header bar */}
       <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-200">
         <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded-lg bg-indigo-50 border border-indigo-200">
-            <MessageSquare className="w-4 h-4 text-indigo-600" />
+          <div className="p-1.5 rounded-lg bg-teal-50 border border-teal-200">
+            <MessageSquare className="w-4 h-4 text-teal-700" />
           </div>
           <div>
             <h3 className="text-sm font-bold text-slate-900">
@@ -205,7 +205,7 @@ export default function TranscriptPanel({
           </div>
         ) : (
           <div className="flex items-center gap-1.5 text-xs text-slate-500 font-mono font-semibold">
-            <span className="h-2 w-2 rounded-full bg-indigo-500" />
+            <span className="h-2 w-2 rounded-full bg-teal-600" />
             <span>{isVi ? 'SẴN SÀNG' : 'READY'}</span>
           </div>
         )}
@@ -244,14 +244,14 @@ export default function TranscriptPanel({
                 className={`
                   group relative rounded-xl border p-3 transition-all duration-300 shadow-xs
                   ${tone.cardClass}
-                  ${isLatest && !isSystem ? 'ring-2 ring-indigo-400/40' : ''}
+                  ${isLatest && !isSystem ? 'ring-2 ring-teal-400/40' : ''}
                 `}
               >
                 {/* Top line of speech bubble */}
                 <div className="flex items-center justify-between gap-2 mb-1.5 pb-1.5 border-b border-slate-200/70 text-[11px]">
                   <div className="flex items-center gap-2">
                     {isSystem ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-indigo-100 text-indigo-800 border border-indigo-200">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-teal-100 text-teal-800 border border-teal-200">
                         <Info className="w-3 h-3" />
                         {isVi ? 'Trạng Thái Hệ Thống' : 'System Notice'}
                       </span>
@@ -274,8 +274,8 @@ export default function TranscriptPanel({
 
                   <div className="flex items-center gap-2">
                     {isLatest && isStreaming && !isSystem && (
-                      <div className="flex items-center gap-1 text-indigo-700 text-[10px] font-mono font-semibold">
-                        <Volume2 className="w-3 h-3 animate-pulse text-indigo-600" />
+                      <div className="flex items-center gap-1 text-teal-700 text-[10px] font-mono font-semibold">
+                        <Volume2 className="w-3 h-3 animate-pulse text-teal-700" />
                         <span>{isVi ? 'ÂM THANH GIỌNG NÓI' : 'SPEECH AUDIO'}</span>
                       </div>
                     )}
@@ -301,8 +301,8 @@ export default function TranscriptPanel({
 
         {/* Live STT interim recognition preview */}
         {interimTranscript && (
-          <div className="rounded-xl border border-indigo-300 bg-indigo-50 p-3 shadow-xs animate-pulse">
-            <div className="flex items-center justify-between text-[10px] font-mono font-bold text-indigo-700 mb-1">
+          <div className="rounded-xl border border-teal-300 bg-teal-50 p-3 shadow-xs animate-pulse">
+            <div className="flex items-center justify-between text-[10px] font-mono font-bold text-teal-700 mb-1">
               <span>{isVi ? '🎙️ ĐANG NHẬN DIỆN GIỌNG NÓI (STT)...' : '🎙️ LIVE SPEECH RECOGNITION...'}</span>
             </div>
             <p className="font-mono text-xs text-slate-800 italic">"{interimTranscript}"</p>
@@ -311,12 +311,12 @@ export default function TranscriptPanel({
 
         {/* Live Audio Streaming Pulse when waiting for next sentence */}
         {isStreaming && sentences.length > 0 && !interimTranscript && (
-          <div className="flex items-center justify-between px-3 py-2 rounded-xl border border-indigo-200 bg-indigo-50/70 shadow-xs">
+          <div className="flex items-center justify-between px-3 py-2 rounded-xl border border-teal-200 bg-teal-50/70 shadow-xs">
             <div className="flex items-center gap-2">
               <div className="flex gap-1 items-center">
-                <span className="h-1.5 w-1.5 rounded-full bg-indigo-500 animate-bounce" style={{ animationDelay: '0ms' }} />
-                <span className="h-1.5 w-1.5 rounded-full bg-indigo-500 animate-bounce" style={{ animationDelay: '150ms' }} />
-                <span className="h-1.5 w-1.5 rounded-full bg-indigo-500 animate-bounce" style={{ animationDelay: '300ms' }} />
+                <span className="h-1.5 w-1.5 rounded-full bg-teal-600 animate-bounce" style={{ animationDelay: '0ms' }} />
+                <span className="h-1.5 w-1.5 rounded-full bg-teal-600 animate-bounce" style={{ animationDelay: '150ms' }} />
+                <span className="h-1.5 w-1.5 rounded-full bg-teal-600 animate-bounce" style={{ animationDelay: '300ms' }} />
               </div>
               <span className="text-[11px] font-mono text-slate-700 font-medium">
                 {isVi
@@ -324,7 +324,7 @@ export default function TranscriptPanel({
                   : 'Listening and scoring next spoken turn...'}
               </span>
             </div>
-            <span className="text-[10px] font-mono text-indigo-700 font-bold">
+            <span className="text-[10px] font-mono text-teal-700 font-bold">
               {isVi ? '4.34 ms / lượt' : '4.34 ms / turn'}
             </span>
           </div>
@@ -341,7 +341,7 @@ export default function TranscriptPanel({
           <span className="text-rose-800 bg-rose-100 border border-rose-300 px-1.5 py-0.5 rounded font-semibold">
             {isVi ? 'Đe dọa' : 'Threats'}
           </span>
-          <span className="text-purple-800 bg-purple-100 border border-purple-300 px-1.5 py-0.5 rounded font-semibold">
+          <span className="text-teal-800 bg-teal-50 border border-teal-200 px-1.5 py-0.5 rounded font-semibold">
             {isVi ? 'Mã OTP / CCCD' : 'OTP / PII'}
           </span>
           <span className="text-orange-800 bg-orange-100 border border-orange-300 px-1.5 py-0.5 rounded font-semibold">
@@ -349,7 +349,7 @@ export default function TranscriptPanel({
           </span>
         </div>
         <div className="flex items-center gap-1 text-slate-700 font-semibold">
-          <ShieldCheck className="w-3.5 h-3.5 text-indigo-600" />
+          <ShieldCheck className="w-3.5 h-3.5 text-teal-700" />
           <span>{isVi ? 'Bảo Mật Cục Bộ 100%' : '100% On-Device Privacy'}</span>
         </div>
       </div>

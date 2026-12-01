@@ -75,7 +75,7 @@ export default function MultilingualTextScanner({ language = 'vi' }: { language?
       case 'MEDIUM':
         return 'text-amber-800 bg-amber-50 border-amber-300'
       case 'LOW':
-        return 'text-blue-700 bg-blue-50 border-blue-200'
+        return 'text-teal-700 bg-teal-50 border-teal-200'
       default:
         return 'text-emerald-700 bg-emerald-50 border-emerald-300'
     }
@@ -88,10 +88,10 @@ export default function MultilingualTextScanner({ language = 'vi' }: { language?
         <div className="card-panel p-5 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-bold flex items-center gap-2 text-slate-900">
-              <FileText className="w-5 h-5 text-indigo-600" />
+              <FileText className="w-5 h-5 text-teal-700" />
               Quét Tin Nhắn & Văn Bản Lừa Đảo Đa Kênh
             </h2>
-            <span className="text-xs px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 font-mono font-semibold">
+            <span className="text-xs px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200 font-mono font-semibold">
               Hỗ Trợ Tiếng Việt & Quốc Tế
             </span>
           </div>
@@ -104,7 +104,7 @@ export default function MultilingualTextScanner({ language = 'vi' }: { language?
             onChange={e => setInputText(e.target.value)}
             rows={5}
             placeholder="Nhập hoặc dán nội dung tin nhắn tiếng Việt, English, hoặc tiếng pha trộn cần kiểm tra..."
-            className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 transition resize-none font-sans shadow-xs"
+            className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm text-slate-900 placeholder-slate-400 focus:border-teal-600 focus:outline-none focus:ring-1 focus:ring-teal-600 transition resize-none font-sans shadow-xs"
           />
 
           <div className="flex flex-col gap-3">
@@ -118,7 +118,7 @@ export default function MultilingualTextScanner({ language = 'vi' }: { language?
                     setInputText(ex.text)
                     void handleScan(ex.text)
                   }}
-                  className="text-[11px] px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 hover:text-indigo-700 hover:bg-indigo-50 hover:border-indigo-200 transition font-medium cursor-pointer shadow-xs"
+                  className="text-[11px] px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 hover:text-teal-700 hover:bg-teal-50 hover:border-teal-200 transition font-medium cursor-pointer shadow-xs"
                 >
                   {ex.label}
                 </button>
@@ -130,7 +130,7 @@ export default function MultilingualTextScanner({ language = 'vi' }: { language?
                 type="button"
                 onClick={() => void handleScan(inputText)}
                 disabled={isLoading || !inputText.trim()}
-                className="control-button px-5 py-2.5 bg-indigo-600 text-white font-bold hover:bg-indigo-700 disabled:opacity-40 disabled:pointer-events-none flex items-center gap-2 text-xs shadow-md shadow-indigo-500/20 rounded-xl cursor-pointer"
+                className="control-button px-5 py-2.5 bg-[#0B1F3A] text-white font-bold hover:bg-teal-700 disabled:opacity-40 disabled:pointer-events-none flex items-center gap-2 text-xs shadow-md shadow-teal-600/20 rounded-xl cursor-pointer"
               >
                 {isLoading ? (
                   <>
@@ -189,7 +189,7 @@ export default function MultilingualTextScanner({ language = 'vi' }: { language?
               </div>
 
               <div className="text-right text-[11px] text-slate-500 font-mono">
-                <div>Độ trễ: <span className="text-indigo-600 font-bold">{result.inference_time_ms} ms</span></div>
+                <div>Độ trễ: <span className="text-teal-700 font-bold">{result.inference_time_ms} ms</span></div>
                 <div className="text-[10px] text-slate-400 font-medium">{result.model_version}</div>
               </div>
             </div>
@@ -198,12 +198,12 @@ export default function MultilingualTextScanner({ language = 'vi' }: { language?
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div className="p-3 rounded-xl border border-slate-200 bg-slate-50/80 space-y-1.5 shadow-xs">
                 <div className="text-[10px] text-slate-500 uppercase tracking-wider font-bold flex items-center gap-1">
-                  <Globe className="w-3.5 h-3.5 text-indigo-600" />
+                  <Globe className="w-3.5 h-3.5 text-teal-700" />
                   Ngôn Ngữ Nhận Diện
                 </div>
                 <div className="flex flex-wrap gap-1">
                   {result.detected_languages.map(lang => (
-                    <span key={lang} className="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[11px] font-mono uppercase font-bold border border-indigo-200">
+                    <span key={lang} className="px-2 py-0.5 rounded-md bg-teal-50 text-teal-700 text-[11px] font-mono uppercase font-bold border border-teal-200">
                       {lang === 'vi' ? '🇻🇳 Tiếng Việt' : lang === 'en' ? '🇺🇸 Tiếng Anh' : lang === 'zh' ? '🇨🇳 Tiếng Trung' : lang}
                     </span>
                   ))}
@@ -217,7 +217,7 @@ export default function MultilingualTextScanner({ language = 'vi' }: { language?
 
               <div className="p-3 rounded-xl border border-slate-200 bg-slate-50/80 space-y-1.5 shadow-xs">
                 <div className="text-[10px] text-slate-500 uppercase tracking-wider font-bold flex items-center gap-1">
-                  <Cpu className="w-3.5 h-3.5 text-indigo-600" />
+                  <Cpu className="w-3.5 h-3.5 text-teal-700" />
                   Phân Loại Lừa Đảo
                 </div>
                 <div className="flex flex-wrap gap-1">
@@ -264,7 +264,7 @@ export default function MultilingualTextScanner({ language = 'vi' }: { language?
                 <ul className="space-y-1">
                   {result.evidence.map((ev, idx) => (
                     <li key={idx} className="text-xs text-slate-700 flex items-start gap-2">
-                      <ArrowRight className="w-3.5 h-3.5 text-indigo-600 shrink-0 mt-0.5" />
+                      <ArrowRight className="w-3.5 h-3.5 text-teal-700 shrink-0 mt-0.5" />
                       <span>{ev}</span>
                     </li>
                   ))}

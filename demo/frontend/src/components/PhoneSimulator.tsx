@@ -7,7 +7,7 @@ interface PhoneSimulatorProps {
 export default function PhoneSimulator({ children }: PhoneSimulatorProps) {
   return (
     <div className="phone-frame">
-      <div className="relative w-[290px] h-[600px] rounded-[46px] bg-slate-900 p-[4px] shadow-2xl shadow-indigo-950/15">
+      <div className="relative w-[290px] h-[600px] rounded-[46px] bg-slate-900 p-[4px] shadow-2xl shadow-slate-900/15">
         <div className="pointer-events-none absolute inset-[1px] rounded-[45px] border border-white/20" />
         <div className="pointer-events-none absolute inset-x-[18px] top-[10px] h-[22px] rounded-full bg-white/10 blur-md" />
 

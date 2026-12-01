@@ -44,12 +44,12 @@ const callIcons: Record<string, { icon: React.ReactNode; color: string }> = {
     color: 'hover:bg-yellow-50/80 hover:border-yellow-300 border-slate-200 bg-white',
   },
   vi_job_offer: {
-    icon: <AlertTriangle className="w-4 h-4 text-purple-600" />,
-    color: 'hover:bg-purple-50/80 hover:border-purple-300 border-slate-200 bg-white',
+    icon: <AlertTriangle className="w-4 h-4 text-rose-600" />,
+    color: 'hover:bg-rose-50/80 hover:border-rose-300 border-slate-200 bg-white',
   },
   vi_relative_deepfake: {
-    icon: <AlertTriangle className="w-4 h-4 text-pink-600" />,
-    color: 'hover:bg-pink-50/80 hover:border-pink-300 border-slate-200 bg-white',
+    icon: <AlertTriangle className="w-4 h-4 text-amber-600" />,
+    color: 'hover:bg-amber-50/80 hover:border-amber-300 border-slate-200 bg-white',
   },
   vi_legitimate: {
     icon: <Shield className="w-4 h-4 text-emerald-600" />,
@@ -76,8 +76,8 @@ const callIcons: Record<string, { icon: React.ReactNode; color: string }> = {
     color: 'hover:bg-yellow-50/80 hover:border-yellow-300 border-slate-200 bg-white',
   },
   grandparent: {
-    icon: <AlertTriangle className="w-4 h-4 text-pink-600" />,
-    color: 'hover:bg-pink-50/80 hover:border-pink-300 border-slate-200 bg-white',
+    icon: <AlertTriangle className="w-4 h-4 text-amber-600" />,
+    color: 'hover:bg-amber-50/80 hover:border-amber-300 border-slate-200 bg-white',
   },
   amazon_refund: {
     icon: <AlertTriangle className="w-4 h-4 text-amber-600" />,
@@ -88,8 +88,8 @@ const callIcons: Record<string, { icon: React.ReactNode; color: string }> = {
     color: 'hover:bg-orange-50/80 hover:border-orange-300 border-slate-200 bg-white',
   },
   prize_notification: {
-    icon: <AlertTriangle className="w-4 h-4 text-purple-600" />,
-    color: 'hover:bg-purple-50/80 hover:border-purple-300 border-slate-200 bg-white',
+    icon: <AlertTriangle className="w-4 h-4 text-rose-600" />,
+    color: 'hover:bg-rose-50/80 hover:border-rose-300 border-slate-200 bg-white',
   },
   legitimate: {
     icon: <Shield className="w-4 h-4 text-emerald-600" />,
@@ -130,8 +130,8 @@ export default function DemoControls({
       <div className="border-b border-slate-200 bg-slate-50/80 px-4 py-3 sm:px-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <div className="grid h-9 w-9 place-items-center rounded-xl border border-indigo-200 bg-indigo-50 shadow-xs">
-              <SlidersHorizontal className="h-4 w-4 text-indigo-600" />
+            <div className="grid h-9 w-9 place-items-center rounded-xl border border-teal-200 bg-teal-50 shadow-xs">
+              <SlidersHorizontal className="h-4 w-4 text-teal-700" />
             </div>
             <div>
               <h3 className="text-sm font-bold text-slate-900">
@@ -150,9 +150,9 @@ export default function DemoControls({
             <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-100 p-1 text-xs" role="group" aria-label={isVi ? 'Lọc ngôn ngữ kịch bản' : 'Filter scenario language'}>
               <button
                 onClick={() => setFilterLang('all')}
-                className={`cursor-pointer px-2.5 py-1 rounded-lg transition font-semibold text-[11px] focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:outline-none ${
+                className={`cursor-pointer px-2.5 py-1 rounded-lg transition font-semibold text-[11px] focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:outline-none ${
                   filterLang === 'all'
-                    ? 'bg-indigo-600 text-white font-bold shadow-xs'
+                    ? 'bg-[#0B1F3A] text-white font-bold shadow-xs'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-white'
                 }`}
               >
@@ -160,9 +160,9 @@ export default function DemoControls({
               </button>
               <button
                 onClick={() => setFilterLang('vi')}
-                className={`cursor-pointer px-2.5 py-1 rounded-lg transition font-semibold text-[11px] flex items-center gap-1.5 focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:outline-none ${
+                className={`cursor-pointer px-2.5 py-1 rounded-lg transition font-semibold text-[11px] flex items-center gap-1.5 focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:outline-none ${
                   filterLang === 'vi'
-                    ? 'bg-indigo-600 text-white font-bold shadow-xs'
+                    ? 'bg-[#0B1F3A] text-white font-bold shadow-xs'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-white'
                 }`}
               >
@@ -171,13 +171,13 @@ export default function DemoControls({
               </button>
               <button
                 onClick={() => setFilterLang('en')}
-                className={`cursor-pointer px-2.5 py-1 rounded-lg transition font-semibold text-[11px] flex items-center gap-1.5 focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:outline-none ${
+                className={`cursor-pointer px-2.5 py-1 rounded-lg transition font-semibold text-[11px] flex items-center gap-1.5 focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:outline-none ${
                   filterLang === 'en'
-                    ? 'bg-indigo-600 text-white font-bold shadow-xs'
+                    ? 'bg-[#0B1F3A] text-white font-bold shadow-xs'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-white'
                 }`}
               >
-                <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />
+                <span className="h-1.5 w-1.5 rounded-full bg-teal-600" />
                 {isVi ? `Tiếng Anh (${enCount})` : `English (${enCount})`}
               </button>
             </div>
@@ -199,7 +199,7 @@ export default function DemoControls({
         <div className="flex flex-1 flex-col gap-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Phone className="w-4 h-4 text-indigo-600" />
+              <Phone className="w-4 h-4 text-teal-700" />
               <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
                 {isVi
                   ? (filterLang === 'vi' ? 'Kịch bản cuộc gọi Tiếng Việt' : filterLang === 'en' ? 'Kịch bản mẫu Tiếng Anh' : 'Danh sách kịch bản kiểm thử')
@@ -214,8 +214,8 @@ export default function DemoControls({
           <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
             {filteredCalls.map((call) => {
               const config = callIcons[call.id] || {
-                icon: <Play className="w-4 h-4 text-indigo-600" />,
-                color: 'hover:bg-indigo-50/80 hover:border-indigo-300 border-slate-200 bg-white',
+                icon: <Play className="w-4 h-4 text-teal-700" />,
+                color: 'hover:bg-teal-50/80 hover:border-teal-300 border-slate-200 bg-white',
               }
               const isLegit = call.id === 'legitimate' || call.id === 'vi_legitimate' || call.id === 'vi_legitimate_delivery'
               const isCallVi = call.id.startsWith('vi_')
@@ -237,7 +237,7 @@ export default function DemoControls({
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center justify-between gap-1">
                       <span className="block truncate text-slate-900 font-semibold">{displayDesc}</span>
-                      <span className={`text-[9px] px-1.5 py-0.5 rounded font-mono font-bold ${isCallVi ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-blue-50 text-blue-700 border border-blue-200'}`}>
+                      <span className={`text-[9px] px-1.5 py-0.5 rounded font-mono font-bold ${isCallVi ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-teal-50 text-teal-700 border border-teal-200'}`}>
                         {isCallVi ? 'VN' : 'EN'}
                       </span>
                     </span>
@@ -265,9 +265,9 @@ export default function DemoControls({
               aria-label={isMicActive ? 'Tắt đối thoại 2 chiều' : 'Bật đối thoại 2 chiều'}
               className={`
                 flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold
-                transition-all duration-200 border cursor-pointer focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:outline-none shadow-xs
+                transition-all duration-200 border cursor-pointer focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:outline-none shadow-xs
                 ${isMicActive
-                  ? 'bg-indigo-600 text-white border-indigo-600 shadow-indigo-500/20 shadow-sm'
+                  ? 'bg-teal-700 text-white border-teal-700 shadow-teal-600/20 shadow-sm'
                   : isCallActive
                     ? 'opacity-40 cursor-not-allowed bg-slate-100 text-slate-400 border-slate-200'
                     : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100 hover:text-slate-900'
@@ -285,7 +285,7 @@ export default function DemoControls({
             </button>
           </div>
 
-          <span className={`text-[11px] leading-relaxed ${isMicActive ? 'text-indigo-700 font-medium' : 'text-slate-500'}`}>
+          <span className={`text-[11px] leading-relaxed ${isMicActive ? 'text-teal-700 font-medium' : 'text-slate-500'}`}>
             {isVi
               ? (isMicActive
                   ? 'Khi bật: Bạn và AI có thể đối thoại liên tiếp nhiều lượt theo đúng kịch bản bằng giọng nói (Micro STT) hoặc nhập văn bản.'
@@ -302,7 +302,7 @@ export default function DemoControls({
                 type="checkbox"
                 checked={autoSttReply}
                 onChange={onToggleAutoStt}
-                className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                className="h-3.5 w-3.5 rounded border-slate-300 text-teal-700 focus:ring-teal-600 cursor-pointer"
               />
               <span>
                 {isVi
@@ -338,7 +338,7 @@ export default function DemoControls({
             <select
               value={selectedMicDevice}
               onChange={(e) => onSelectMicDevice(e.target.value)}
-              className="px-3 py-1.5 text-[11px] bg-white text-slate-700 border border-slate-300 rounded-lg w-full shadow-xs focus:border-indigo-500 focus:outline-none cursor-pointer"
+              className="px-3 py-1.5 text-[11px] bg-white text-slate-700 border border-slate-300 rounded-lg w-full shadow-xs focus:border-teal-600 focus:outline-none cursor-pointer"
               disabled={isCallActive}
             >
               {micDevices.map((device) => (

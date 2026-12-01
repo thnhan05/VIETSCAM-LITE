@@ -172,10 +172,10 @@ export default function PrivacyDemo({ sentences, gradientVectors, isCallActive }
   return (
     <div className="space-y-6">
       {/* Header explanation banner */}
-      <div className="glass-card p-6 border-indigo-200 shadow-xs">
+      <div className="glass-card p-6 border-teal-200 shadow-xs">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
-          <div className="w-12 h-12 rounded-2xl bg-indigo-50 border border-indigo-200 flex items-center justify-center flex-shrink-0 shadow-xs">
-            <Lock className="w-6 h-6 text-indigo-600" />
+          <div className="w-12 h-12 rounded-2xl bg-teal-50 border border-teal-200 flex items-center justify-center flex-shrink-0 shadow-xs">
+            <Lock className="w-6 h-6 text-teal-700" />
           </div>
           <div className="flex-1">
             <h2 className="text-lg font-bold text-slate-900 mb-1">Kiến Trúc Bảo Mật Quyền Riêng Tư Tuyệt Đối</h2>
@@ -206,7 +206,7 @@ export default function PrivacyDemo({ sentences, gradientVectors, isCallActive }
                 control-button px-3.5 py-2 text-xs font-bold rounded-xl cursor-pointer shadow-xs
                 ${isReplaying || isCallActive
                   ? 'opacity-50 cursor-not-allowed bg-slate-100 text-slate-400 border-slate-200'
-                  : 'border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100'
+                  : 'border-teal-200 bg-teal-50 text-teal-700 hover:bg-teal-100'
                 }
               `}
             >
@@ -220,17 +220,17 @@ export default function PrivacyDemo({ sentences, gradientVectors, isCallActive }
       {/* Side by side panels with noise wall */}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_auto_1fr] xl:gap-0">
         {/* Device panel */}
-        <div className="glass-card border-indigo-200 overflow-hidden shadow-xs">
+        <div className="glass-card border-teal-200 overflow-hidden shadow-xs">
           {/* Header */}
-          <div className="px-6 py-4 bg-indigo-50/70 border-b border-indigo-200 flex items-center gap-3">
-            <div className="w-8 h-8 rounded-xl bg-indigo-100 flex items-center justify-center shadow-xs">
-              <Smartphone className="w-4 h-4 text-indigo-600" />
+          <div className="px-6 py-4 bg-teal-50/70 border-b border-teal-200 flex items-center gap-3">
+            <div className="w-8 h-8 rounded-xl bg-teal-100 flex items-center justify-center shadow-xs">
+              <Smartphone className="w-4 h-4 text-teal-700" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-indigo-950">Thiết Bị Của Bạn (Điện Thoại / Thiết Bị Biên)</h3>
-              <p className="text-[10px] text-indigo-700 uppercase font-bold tracking-wider">Mọi dữ liệu nhạy cảm lưu tại đây</p>
+              <h3 className="text-sm font-bold text-slate-900">Thiết Bị Của Bạn (Điện Thoại / Thiết Bị Biên)</h3>
+              <p className="text-[10px] text-teal-700 uppercase font-bold tracking-wider">Mọi dữ liệu nhạy cảm lưu tại đây</p>
             </div>
-            <Eye className="w-4 h-4 text-indigo-600 ml-auto" />
+            <Eye className="w-4 h-4 text-teal-700 ml-auto" />
           </div>
 
           {/* Content */}
@@ -241,7 +241,7 @@ export default function PrivacyDemo({ sentences, gradientVectors, isCallActive }
                 <p className="text-sm text-slate-700 font-bold">Bắt đầu cuộc gọi để theo dõi dữ liệu tại máy</p>
                 <p className="text-xs text-slate-500 mt-1">Bản ghi đầy đủ và đặc trưng tâm lý hiển thị tại đây</p>
                 <p className="text-xs text-slate-500 mt-2">
-                  Hoặc bấm <span className="text-indigo-600 font-bold">Xem Mô Phỏng Bảo Mật</span> ở trên
+                  Hoặc bấm <span className="text-teal-700 font-bold">Xem Mô Phỏng Bảo Mật</span> ở trên
                 </p>
               </div>
             ) : (
@@ -275,7 +275,7 @@ export default function PrivacyDemo({ sentences, gradientVectors, isCallActive }
                           .filter(([, v]) => v > 0.3)
                           .slice(0, 3)
                           .map(([k]) => (
-                            <span key={k} className="text-[9px] px-1.5 py-0.5 bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-full font-semibold">
+                            <span key={k} className="text-[9px] px-1.5 py-0.5 bg-teal-50 text-teal-700 border border-teal-200 rounded-full font-semibold">
                               {k.replace(/_/g, ' ')}
                             </span>
                           ))
@@ -305,7 +305,7 @@ export default function PrivacyDemo({ sentences, gradientVectors, isCallActive }
             <div
               className="absolute inset-0 w-px"
               style={{
-                backgroundImage: 'repeating-linear-gradient(to bottom, #4F46E5 0px, #4F46E5 6px, transparent 6px, transparent 14px)',
+                backgroundImage: 'repeating-linear-gradient(to bottom, #0F766E 0px, #0F766E 6px, transparent 6px, transparent 14px)',
                 opacity: 0.6,
               }}
             />
@@ -319,8 +319,8 @@ export default function PrivacyDemo({ sentences, gradientVectors, isCallActive }
           </div>
 
           {/* Lock icon in the middle */}
-          <div className="absolute top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white border border-indigo-300 shadow-md flex items-center justify-center z-10">
-            <Lock className="w-3.5 h-3.5 text-indigo-600" />
+          <div className="absolute top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white border border-teal-300 shadow-md flex items-center justify-center z-10">
+            <Lock className="w-3.5 h-3.5 text-teal-700" />
           </div>
 
           {/* Bottom label */}
@@ -367,7 +367,7 @@ export default function PrivacyDemo({ sentences, gradientVectors, isCallActive }
                       [{entry.gradient.map((v, j) => (
                         <span key={j}>
                           <span className={
-                            Math.abs(v) > 0.003 ? 'text-indigo-600 font-bold' : 'text-slate-500'
+                            Math.abs(v) > 0.003 ? 'text-teal-700 font-bold' : 'text-slate-500'
                           }>
                             {v.toFixed(6)}
                           </span>
@@ -401,8 +401,8 @@ export default function PrivacyDemo({ sentences, gradientVectors, isCallActive }
       <div className="glass-card p-5 sm:p-6 shadow-xs">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:gap-6">
           <div className="flex items-center gap-3 overflow-x-auto pb-1 lg:flex-shrink-0">
-            <div className="w-10 h-10 rounded-full bg-indigo-50 border border-indigo-200 flex items-center justify-center shadow-xs">
-              <Smartphone className="w-5 h-5 text-indigo-600" />
+            <div className="w-10 h-10 rounded-full bg-teal-50 border border-teal-200 flex items-center justify-center shadow-xs">
+              <Smartphone className="w-5 h-5 text-teal-700" />
             </div>
             <ArrowRight className="w-5 h-5 text-slate-400" />
             <div className="w-10 h-10 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center shadow-xs">

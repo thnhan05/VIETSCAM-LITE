@@ -395,20 +395,20 @@ export const PitchDeckOverview: React.FC<PitchDeckOverviewProps> = ({
               </span>
             </div>
 
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-5 md:grid-cols-2">
               {/* Member 1: Võ Thiện Nhân */}
-              <div className="group rounded-2xl border border-slate-200 bg-slate-50/60 p-5 sm:p-6 hover:border-blue-300 hover:bg-white transition-all shadow-2xs flex flex-col justify-between gap-4">
+              <div className="group rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 hover:border-blue-300 hover:shadow-md transition-all shadow-2xs flex flex-col justify-between gap-4">
                 <div className="space-y-4">
                   <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3.5">
+                    <div className="flex items-center gap-3.5 min-w-0">
                       <div className="grid h-12 w-12 place-items-center rounded-2xl bg-slate-950 text-white font-display text-sm font-extrabold shadow-xs shrink-0">
                         TN
                       </div>
-                      <div>
-                        <span className="inline-block font-mono text-[10px] font-bold uppercase tracking-wider text-blue-600">
-                          {isVi ? 'Sinh Viên Dự Thi · HUTECH & InSec Lab (UIT)' : 'Student Contestant · HUTECH & InSec Lab (UIT)'}
+                      <div className="min-w-0">
+                        <span className="block font-mono text-[10px] font-bold uppercase tracking-wider text-blue-600 truncate">
+                          {isVi ? 'Sinh Viên Dự Thi · HUTECH & InSec Lab' : 'Contestant · HUTECH & InSec Lab'}
                         </span>
-                        <h4 className="font-display text-lg font-extrabold text-slate-950">
+                        <h4 className="font-display text-lg font-extrabold text-slate-950 truncate">
                           Võ Thiện Nhân
                         </h4>
                       </div>
@@ -418,7 +418,7 @@ export const PitchDeckOverview: React.FC<PitchDeckOverviewProps> = ({
                       href="https://thnhan05.github.io/thiennhanvo/"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 font-mono text-[10px] font-bold text-blue-700 hover:bg-blue-100 transition shrink-0"
+                      className="inline-flex items-center gap-1 rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 font-mono text-[10px] font-bold text-blue-700 hover:bg-blue-100 transition shrink-0 whitespace-nowrap"
                     >
                       Nature Food · IF 24.7
                       <ExternalLink className="w-2.5 h-2.5" />
@@ -426,30 +426,41 @@ export const PitchDeckOverview: React.FC<PitchDeckOverviewProps> = ({
                   </div>
 
                   <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                    {isVi
-                      ? 'Sinh viên Robotics & AI (HUTECH), Nghiên cứu viên liên kết Phòng Thí Nghiệm An Toàn Thông Tin (InSec Lab, UIT - ĐHQG TP.HCM). Thiết kế kiến trúc biên 0.400 MB / 4.34 ms, hội thoại 2 chiều STT và bảo mật ε-LDP.'
-                      : 'Robotics & AI researcher (HUTECH) and Research Affiliate at InSec Lab (UIT, VNU-HCM). Built the 0.400 MB / 4.34 ms edge scoring engine, 2-way Vietnamese STT, and ε-LDP layer.'}
+                    {isVi ? (
+                      <>
+                        Sinh viên Robotics &amp; AI (HUTECH), Nghiên cứu viên liên kết InSec Lab (UIT – ĐHQG TP.HCM). Thiết kế lõi suy luận biên 0.400 MB / 4.34 ms, đối thoại 2 chiều STT và bảo mật{' '}
+                        <span className="whitespace-nowrap font-semibold text-slate-800">ε-LDP</span>.
+                      </>
+                    ) : (
+                      <>
+                        Robotics &amp; AI student (HUTECH) and Research Affiliate at InSec Lab (UIT, VNU-HCM). Built the 0.400 MB / 4.34 ms edge core, 2-way Vietnamese STT, and{' '}
+                        <span className="whitespace-nowrap font-semibold text-slate-800">ε-LDP</span> protection.
+                      </>
+                    )}
                   </p>
 
-                  {/* Verified Publication & Competition Chips */}
+                  {/* Verified Publication Chips */}
                   <div className="flex flex-wrap gap-1.5">
-                    <span className="inline-flex items-center rounded-md bg-white border border-slate-200 px-2 py-0.5 text-[10px] font-mono font-bold text-slate-800">
-                      Nature Food (Top 1%, IF 24.7)
+                    <span className="inline-flex items-center rounded-md bg-slate-50 border border-slate-200 px-2 py-0.5 text-[10px] font-mono font-bold text-slate-800">
+                      Nature Food (Top 1%)
                     </span>
-                    <span className="inline-flex items-center rounded-md bg-white border border-slate-200 px-2 py-0.5 text-[10px] font-mono font-bold text-slate-800">
-                      SOICT 2026 Oral · 2× FAIR 2026
+                    <span className="inline-flex items-center rounded-md bg-slate-50 border border-slate-200 px-2 py-0.5 text-[10px] font-mono font-bold text-slate-800">
+                      SOICT 2026 Oral
                     </span>
-                    <span className="inline-flex items-center rounded-md bg-white border border-slate-200 px-2 py-0.5 text-[10px] font-mono font-bold text-slate-800">
+                    <span className="inline-flex items-center rounded-md bg-slate-50 border border-slate-200 px-2 py-0.5 text-[10px] font-mono font-bold text-slate-800">
+                      2× FAIR 2026
+                    </span>
+                    <span className="inline-flex items-center rounded-md bg-slate-50 border border-slate-200 px-2 py-0.5 text-[10px] font-mono font-bold text-slate-800">
                       Reviewer ACDSA 2027
                     </span>
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-amber-200/80 bg-amber-50/55 px-3.5 py-3 space-y-1.5">
+                <div className="rounded-xl border border-amber-200 bg-amber-50/50 p-3.5 space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-900">
                       <Trophy className="w-4 h-4 text-amber-500 shrink-0" />
-                      {isVi ? 'Thành Tích Dự Thi & Giải Thưởng Tiêu Biểu:' : 'Selected Competition Awards & Honors:'}
+                      {isVi ? 'Giải Thưởng Cuộc Thi Tiêu Biểu' : 'Selected Competition Awards'}
                     </span>
                     <a
                       href="https://thnhan05.github.io/thiennhanvo/"
@@ -457,47 +468,65 @@ export const PitchDeckOverview: React.FC<PitchDeckOverviewProps> = ({
                       rel="noopener noreferrer"
                       className="text-[10px] font-mono font-bold text-blue-700 hover:underline inline-flex items-center gap-0.5 shrink-0"
                     >
-                      {isVi ? 'Hồ sơ' : 'Profile'}
+                      {isVi ? 'Hồ sơ' : 'Portfolio'}
                       <ExternalLink className="w-2.5 h-2.5" />
                     </a>
                   </div>
-                  <ul className="text-[11px] text-slate-700 space-y-1 leading-snug">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px] text-slate-700">
                     {isVi ? (
                       <>
-                        <li>🏆 <strong>Giải Đặc Biệt</strong> – InnoStar 2026 · 🥇 <strong>Giải Nhất</strong> – Khởi nghiệp Nông nghiệp 2026 (NLU)</li>
-                        <li>🥇 <strong>HCV</strong> – Design, Manufacturing &amp; Application 2026 · 🥈 <strong>Giải Nhì</strong> – HUIT Startup VII &amp; SJD TANQ 2026</li>
-                        <li>🥈 <strong>Giải Nhì</strong> – AI Challenge 2026 &amp; VietFuture Awards 2025 · 🥉 <strong>Giải Ba</strong> – Sáng tạo trẻ AI Quốc gia 2026</li>
+                        <div className="rounded-lg bg-white/80 border border-amber-200/70 px-2.5 py-1.5">
+                          🏆 <strong className="text-slate-900">Giải Đặc Biệt</strong> · InnoStar 2026
+                        </div>
+                        <div className="rounded-lg bg-white/80 border border-amber-200/70 px-2.5 py-1.5">
+                          🥇 <strong className="text-slate-900">Giải Nhất</strong> · Agricultural Entrepreneurship 2026
+                        </div>
+                        <div className="rounded-lg bg-white/80 border border-amber-200/70 px-2.5 py-1.5">
+                          🥈 <strong className="text-slate-900">Giải Nhì</strong> · HUIT Startup VII &amp; SJD TANQ 2026
+                        </div>
+                        <div className="rounded-lg bg-white/80 border border-amber-200/70 px-2.5 py-1.5">
+                          🥈 <strong className="text-slate-900">Giải Nhì</strong> · AI Challenge 2026 &amp; VietFuture 2025
+                        </div>
                       </>
                     ) : (
                       <>
-                        <li>🏆 <strong>Special Prize</strong> – InnoStar 2026 · 🥇 <strong>First Prize</strong> – 9th Agricultural Entrepreneurship 2026 (NLU)</li>
-                        <li>🥇 <strong>Gold Medal</strong> – 14th Design &amp; Mfg. 2026 · 🥈 <strong>Second Prize</strong> – HUIT Startup VII &amp; SJD TANQ 2026</li>
-                        <li>🥈 <strong>Second Prize</strong> – AI Challenge 2026 &amp; VietFuture 2025 · 🥉 <strong>Third Prize</strong> – National Youth AI 2026</li>
+                        <div className="rounded-lg bg-white/80 border border-amber-200/70 px-2.5 py-1.5">
+                          🏆 <strong className="text-slate-900">Special Prize</strong> · InnoStar 2026
+                        </div>
+                        <div className="rounded-lg bg-white/80 border border-amber-200/70 px-2.5 py-1.5">
+                          🥇 <strong className="text-slate-900">First Prize</strong> · Agricultural Entrepreneurship 2026
+                        </div>
+                        <div className="rounded-lg bg-white/80 border border-amber-200/70 px-2.5 py-1.5">
+                          🥈 <strong className="text-slate-900">Second Prize</strong> · HUIT Startup VII &amp; SJD TANQ 2026
+                        </div>
+                        <div className="rounded-lg bg-white/80 border border-amber-200/70 px-2.5 py-1.5">
+                          🥈 <strong className="text-slate-900">Second Prize</strong> · AI Challenge 2026 &amp; VietFuture 2025
+                        </div>
                       </>
                     )}
-                  </ul>
+                  </div>
                 </div>
               </div>
 
               {/* Member 2: Châu Khả Hân */}
-              <div className="group rounded-2xl border border-slate-200 bg-slate-50/60 p-5 sm:p-6 hover:border-blue-300 hover:bg-white transition-all shadow-2xs flex flex-col justify-between gap-4">
+              <div className="group rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 hover:border-blue-300 hover:shadow-md transition-all shadow-2xs flex flex-col justify-between gap-4">
                 <div className="space-y-4">
                   <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3.5">
+                    <div className="flex items-center gap-3.5 min-w-0">
                       <div className="grid h-12 w-12 place-items-center rounded-2xl bg-blue-600 text-white font-display text-sm font-extrabold shadow-xs shrink-0">
                         KH
                       </div>
-                      <div>
-                        <span className="inline-block font-mono text-[10px] font-bold uppercase tracking-wider text-blue-600">
-                          {isVi ? 'Sinh Viên Dự Thi · MoMo TechDay' : 'Student Contestant · MoMo TechDay'}
+                      <div className="min-w-0">
+                        <span className="block font-mono text-[10px] font-bold uppercase tracking-wider text-blue-600 truncate">
+                          {isVi ? 'Sinh Viên Dự Thi · MoMo TechDay' : 'Contestant · MoMo TechDay'}
                         </span>
-                        <h4 className="font-display text-lg font-extrabold text-slate-950">
+                        <h4 className="font-display text-lg font-extrabold text-slate-950 truncate">
                           Châu Khả Hân
                         </h4>
                       </div>
                     </div>
 
-                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 font-mono text-[10px] font-bold text-emerald-700 shrink-0">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 font-mono text-[10px] font-bold text-emerald-700 shrink-0 whitespace-nowrap">
                       <BookOpen className="w-3 h-3" />
                       FAIR 2026
                     </span>
@@ -505,20 +534,41 @@ export const PitchDeckOverview: React.FC<PitchDeckOverviewProps> = ({
 
                   <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                     {isVi
-                      ? 'Nghiên cứu phương pháp phát hiện lừa đảo tiếng Việt tại thiết bị biên, thiết kế bộ kịch bản hội thoại đặc trưng Việt Nam và đánh giá thực nghiệm độ chính xác 100%.'
-                      : 'Researched Vietnamese edge fraud detection, authored localized call scenarios, and led experimental evaluation achieving 100% precision.'}
+                      ? 'Nghiên cứu phương pháp phát hiện lừa đảo giọng nói tiếng Việt tại thiết bị biên, thiết kế bộ kịch bản hội thoại đặc trưng Việt Nam và đánh giá thực nghiệm độ chính xác 100% (0 cảnh báo nhầm).'
+                      : 'Researched Vietnamese voice anti-scam methods on edge devices, authored localized call scenarios, and led experimental validation achieving 100% precision.'}
                   </p>
+
+                  {/* Verified Research & Domain Chips */}
+                  <div className="flex flex-wrap gap-1.5">
+                    <span className="inline-flex items-center rounded-md bg-slate-50 border border-slate-200 px-2 py-0.5 text-[10px] font-mono font-bold text-slate-800">
+                      FAIR 2026 Accepted Paper
+                    </span>
+                    <span className="inline-flex items-center rounded-md bg-slate-50 border border-slate-200 px-2 py-0.5 text-[10px] font-mono font-bold text-slate-800">
+                      Vietnamese Fraud NLP
+                    </span>
+                    <span className="inline-flex items-center rounded-md bg-slate-50 border border-slate-200 px-2 py-0.5 text-[10px] font-mono font-bold text-slate-800">
+                      100% Precision · 0 FP
+                    </span>
+                  </div>
                 </div>
 
-                <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 flex items-start gap-2.5">
-                  <Award className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                  <div className="text-xs text-emerald-950 leading-relaxed">
-                    <strong className="font-bold block">
-                      {isVi ? 'Thành Tích Nghiên Cứu Nổi Bật:' : 'Featured Research Achievement:'}
-                    </strong>
-                    {isVi
-                      ? '01 Paper Khoa Học Được Chấp Nhận Tại Hội Nghị FAIR 2026.'
-                      : '01 Research Paper Accepted at FAIR 2026 Conference.'}
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50/55 p-3.5 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-950">
+                      <Award className="w-4 h-4 text-emerald-600 shrink-0" />
+                      {isVi ? 'Thành Tích Nghiên Cứu & Đóng Góp' : 'Research Achievement & Role'}
+                    </span>
+                    <span className="text-[10px] font-mono font-bold text-emerald-700">
+                      {isVi ? 'Đã công bố' : 'Accepted'}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 gap-1.5 text-[11px] text-emerald-950">
+                    <div className="rounded-lg bg-white/85 border border-emerald-200/80 px-2.5 py-1.5">
+                      📄 <strong>01 Paper Khoa Học</strong> · {isVi ? 'Được chấp nhận tại Hội nghị FAIR 2026' : 'Accepted at FAIR 2026 Conference'}
+                    </div>
+                    <div className="rounded-lg bg-white/85 border border-emerald-200/80 px-2.5 py-1.5">
+                      🎯 <strong>VIETSCAM-LITE</strong> · {isVi ? 'Chuẩn hóa 10 kịch bản lừa đảo tiếng Việt & đánh giá 181 mẫu' : '10 Vietnamese scam scenarios & 181-sample evaluation'}
+                    </div>
                   </div>
                 </div>
               </div>

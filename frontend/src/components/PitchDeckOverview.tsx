@@ -518,7 +518,7 @@ export const PitchDeckOverview: React.FC<PitchDeckOverviewProps> = ({
                       </div>
                       <div className="min-w-0">
                         <span className="block font-mono text-[10px] font-bold uppercase tracking-wider text-blue-600 truncate">
-                          {isVi ? 'Sinh Viên Dự Thi · MoMo TechDay' : 'Contestant · MoMo TechDay'}
+                          {isVi ? 'Sinh Viên · ĐH Ngân Hàng TP. HCM' : 'Student · Ho Chi Minh Univ. of Banking'}
                         </span>
                         <h4 className="font-display text-lg font-extrabold text-slate-950 truncate">
                           Châu Khả Hân
@@ -534,20 +534,20 @@ export const PitchDeckOverview: React.FC<PitchDeckOverviewProps> = ({
 
                   <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                     {isVi
-                      ? 'Nghiên cứu phương pháp phát hiện lừa đảo giọng nói tiếng Việt tại thiết bị biên, thiết kế bộ kịch bản hội thoại đặc trưng Việt Nam và đánh giá thực nghiệm độ chính xác 100% (0 cảnh báo nhầm).'
-                      : 'Researched Vietnamese voice anti-scam methods on edge devices, authored localized call scenarios, and led experimental validation achieving 100% precision.'}
+                      ? 'Sinh viên Trường Đại Học Ngân Hàng TP. HCM (HUB). Nghiên cứu bài toán chống lừa đảo tài chính tại thiết bị biên, thiết kế 10 kịch bản hội thoại tiếng Việt và đánh giá thực nghiệm độ chính xác 100%.'
+                      : 'Student at Ho Chi Minh University of Banking (HUB). Researched edge financial anti-scam defense, designed 10 Vietnamese fraud scenarios, and evaluated 100% precision.'}
                   </p>
 
                   {/* Verified Research & Domain Chips */}
                   <div className="flex flex-wrap gap-1.5">
                     <span className="inline-flex items-center rounded-md bg-slate-50 border border-slate-200 px-2 py-0.5 text-[10px] font-mono font-bold text-slate-800">
-                      FAIR 2026 Accepted Paper
+                      FAIR 2026 Paper
                     </span>
                     <span className="inline-flex items-center rounded-md bg-slate-50 border border-slate-200 px-2 py-0.5 text-[10px] font-mono font-bold text-slate-800">
-                      Vietnamese Fraud NLP
+                      In-Top Khởi Nghiệp
                     </span>
                     <span className="inline-flex items-center rounded-md bg-slate-50 border border-slate-200 px-2 py-0.5 text-[10px] font-mono font-bold text-slate-800">
-                      100% Precision · 0 FP
+                      FinTech Anti-Scam
                     </span>
                   </div>
                 </div>
@@ -556,18 +556,21 @@ export const PitchDeckOverview: React.FC<PitchDeckOverviewProps> = ({
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-950">
                       <Award className="w-4 h-4 text-emerald-600 shrink-0" />
-                      {isVi ? 'Thành Tích Nghiên Cứu & Đóng Góp' : 'Research Achievement & Role'}
+                      {isVi ? 'Thành Tích Nghiên Cứu & Khởi Nghiệp' : 'Research & Innovation Achievements'}
                     </span>
                     <span className="text-[10px] font-mono font-bold text-emerald-700">
-                      {isVi ? 'Đã công bố' : 'Accepted'}
+                      HUB · FAIR 2026
                     </span>
                   </div>
                   <div className="grid grid-cols-1 gap-1.5 text-[11px] text-emerald-950">
                     <div className="rounded-lg bg-white/85 border border-emerald-200/80 px-2.5 py-1.5">
-                      📄 <strong>01 Paper Khoa Học</strong> · {isVi ? 'Được chấp nhận tại Hội nghị FAIR 2026' : 'Accepted at FAIR 2026 Conference'}
+                      📄 <strong>01 Paper Khoa Học</strong> · {isVi ? 'Được chấp nhận tại Hội nghị Quốc gia FAIR 2026' : 'Accepted at FAIR 2026 Conference'}
                     </div>
                     <div className="rounded-lg bg-white/85 border border-emerald-200/80 px-2.5 py-1.5">
-                      🎯 <strong>VIETSCAM-LITE</strong> · {isVi ? 'Chuẩn hóa 10 kịch bản lừa đảo tiếng Việt & đánh giá 181 mẫu' : '10 Vietnamese scam scenarios & 181-sample evaluation'}
+                      🏆 <strong>In-Top Cuộc Thi</strong> · {isVi ? 'Sáng tạo & Khởi nghiệp Sinh viên (Nhiều mùa giải)' : 'Top Finalist in Student Startup & Innovation Contests'}
+                    </div>
+                    <div className="rounded-lg bg-white/85 border border-emerald-200/80 px-2.5 py-1.5">
+                      🎯 <strong>VIETSCAM-LITE</strong> · {isVi ? 'Thiết kế kịch bản lừa đảo tài chính & đánh giá 181 mẫu' : 'Financial scam scenario corpus & 181-sample benchmark'}
                     </div>
                   </div>
                 </div>
